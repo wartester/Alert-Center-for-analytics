@@ -1,0 +1,74 @@
+<div
+  class="delete-modal-overlay"
+  *ngIf="isOpen"
+  (click)="onOverlayClick($event)"
+  (keydown)="onKeydown($event)"
+  tabindex="0"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-labelledby]="'modal-title'"
+  [attr.aria-describedby]="'modal-description'"
+>
+  <div class="delete-modal-container" [ngClass]="customClass">
+    <div class="modal-content">
+      <!-- Header -->
+      <div class="modal-header">
+        <div class="header-content">
+          <div class="icon-container" *ngIf="showIcon">
+            <i
+              class="fa fa-exclamation-triangle"
+              [ngClass]="{
+                'text-warning': iconType === 'warning',
+                'text-danger': iconType === 'danger',
+              }"
+            ></i>
+          </div>
+          <div class="title-section">
+            <h2 id="modal-title" class="modal-title">{{ title }}</h2>
+            <p
+              id="modal-description"
+              class="modal-message"
+              [innerHTML]="message"
+            ></p>
+            <div class="item-highlight" *ngIf="itemName">
+              <strong>"{{ itemName }}"</strong>
+            </div>
+          </div>
+        </div>
+        <button
+          class="close-btn"
+          (click)="onCancel()"
+          [disabled]="isLoading"
+          type="button"
+          aria-label="Close modal"
+        >
+          <i class="fa fa-times"></i>
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="modal-actions">
+        <button
+          class="btn btn-secondary"
+          (click)="onCancel()"
+          [disabled]="isLoading"
+          type="button"
+        >
+          <i class="fa fa-times" *ngIf="!isLoading"></i>
+          {{ cancelText }}
+        </button>
+
+        <button
+          class="btn btn-danger"
+          (click)="onConfirm()"
+          [disabled]="isLoading"
+          type="button"
+        >
+          <i class="fa fa-spinner fa-spin" *ngIf="isLoading"></i>
+          <i class="fa fa-trash" *ngIf="!isLoading"></i>
+          {{ isLoading ? "Deleting..." : confirmText }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

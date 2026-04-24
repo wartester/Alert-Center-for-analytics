@@ -1,0 +1,11 @@
+ai-microservice/.env
+
+*/*/__pycache__
+*/__pycache__
+
+*/*/*/__pycache__
+
+ai-server/node_modules
+*/.env
+
+ai-server/.env

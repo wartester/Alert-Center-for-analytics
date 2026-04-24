@@ -1,0 +1,9 @@
+pandas
+langchain-google-genai
+langchain-core
+langgraph
+pydantic
+pymongo
+uuid
+typing
+python-dotenv

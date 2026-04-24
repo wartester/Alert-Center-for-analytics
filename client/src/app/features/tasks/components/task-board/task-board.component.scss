@@ -1,0 +1,482 @@
+@use "../../../../../variables.scss" as *;
+@use "../../../../../mixins.scss" as *;
+
+// Task board specific variables
+$board-bg: var(--gray-50);
+$column-bg: #f4f5f7;
+$column-width: 500px;
+$column-gap: 20px;
+$header-border: #e1e5e9;
+$task-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+$drag-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+
+// Mixins for task board
+@mixin column-base {
+  background: $column-bg;
+  border-radius: var(--border-radius-lg);
+  width: $column-width;
+  min-width: $column-width;
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+  box-shadow: $task-shadow;
+}
+
+@mixin modal-base {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+  display: flex;
+}
+
+@mixin dropdown-base {
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-3) var(--spacing-4);
+  background: var(--white);
+  cursor: pointer;
+  transition: var(--transition-normal);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+
+  &:hover {
+    border-color: var(--primary);
+  }
+
+  &.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+  }
+}
+
+@mixin task-button {
+  @include button-base;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+
+  i {
+    font-size: var(--font-size-xs);
+  }
+}
+
+.kanban-board {
+  height: 100vh;
+  background: $board-bg;
+  @include flex-column;
+  padding: var(--spacing-5) 100px;
+  position: relative;
+
+  .board-header {
+    @include flex-between;
+    margin-bottom: var(--spacing-6);
+    padding-bottom: var(--spacing-4);
+    border-bottom: 2px solid $header-border;
+
+    h2 {
+      margin: 0;
+      color: var(--gray-800);
+      font-size: var(--font-size-2xl);
+      font-weight: 600;
+    }
+
+    .board-controls {
+      @include flex-center;
+      gap: var(--spacing-3);
+
+      button {
+        @include task-button;
+        background: var(--primary);
+        color: var(--white);
+
+        &:hover {
+          background: var(--primary-light);
+        }
+      }
+    }
+  }
+
+  .kanban-columns {
+    display: flex;
+    column-gap: $column-gap;
+    flex: 1;
+    justify-content: center;
+    min-height: 0;
+    padding-bottom: var(--spacing-5);
+    
+
+    .kanban-column {
+      @include column-base;
+      margin: 0 auto;
+      width: 100%;
+
+      .column-header {
+        padding: var(--spacing-4);
+        @include flex-between;
+        background: var(--white);
+        border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+        border-bottom: 1px solid var(--border-color);
+
+        .column-title {
+          @include flex-center;
+          gap: var(--spacing-2);
+          font-weight: 600;
+          color: var(--gray-800);
+          font-size: var(--font-size-sm);
+
+          .task-count {
+            background: var(--gray-200);
+            color: var(--gray-600);
+            padding: 2px var(--spacing-2);
+            border-radius: var(--border-radius-full);
+            font-size: var(--font-size-xs);
+            font-weight: 500;
+          }
+
+          .task-limit {
+            color: var(--gray-500);
+            font-size: var(--font-size-xs);
+            font-weight: 400;
+          }
+        }
+
+        .column-menu {
+          @include button-base;
+          background: none;
+          color: var(--gray-500);
+          padding: var(--spacing-2);
+
+          &:hover {
+            background: var(--gray-100);
+            color: var(--gray-800);
+          }
+        }
+      }
+
+      .task-list {
+        flex: 1;
+        padding: var(--spacing-4);
+        overflow-y: auto;
+        min-height: 100px;
+        background: $column-bg;
+
+        @include custom-scrollbar;
+
+        .task-item {
+          margin-bottom: var(--spacing-3);
+          transition: transform var(--transition-normal);
+
+          &:last-child {
+            margin-bottom: 0;
+          }
+
+          &.cdk-drag-animating {
+            transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+          }
+
+          &.cdk-drag-preview {
+            box-shadow: $drag-shadow;
+            transform: rotate(2deg);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+          }
+        }
+
+        .drag-placeholder {
+          background: var(--gray-200);
+          border: 2px dashed var(--gray-400);
+          border-radius: var(--border-radius-lg);
+          height: 150px;
+          margin-bottom: var(--spacing-3);
+          @include flex-center;
+          justify-content: center;
+          color: var(--gray-500);
+          font-size: var(--font-size-sm);
+          transition: var(--transition-normal);
+
+          &::after {
+            content: "Drop here";
+          }
+        }
+
+        .empty-column {
+          @include flex-center;
+          justify-content: center;
+          height: 200px;
+
+          .empty-content {
+            text-align: center;
+            color: var(--gray-500);
+
+            i {
+              font-size: 32px;
+              margin-bottom: var(--spacing-3);
+              display: block;
+            }
+
+            p {
+              margin: 0;
+              font-size: var(--font-size-sm);
+            }
+          }
+        }
+      }
+
+      .add-task-button {
+        padding: var(--spacing-3) var(--spacing-4);
+        margin: 0 var(--spacing-4) var(--spacing-4);
+        background: transparent;
+        border: 2px dashed var(--gray-400);
+        border-radius: var(--border-radius-lg);
+        cursor: pointer;
+        @include flex-center;
+        gap: var(--spacing-2);
+        color: var(--gray-500);
+        font-size: var(--font-size-sm);
+        transition: var(--transition-normal);
+
+        &:hover {
+          border-color: var(--primary);
+          color: var(--primary);
+          background: rgba(var(--primary-rgb), 0.04);
+        }
+
+        i {
+          font-size: var(--font-size-xs);
+        }
+      }
+    }
+  }
+
+  .loading-overlay {
+    @include modal-base;
+    background: rgba(var(--white-rgb), 0.9);
+    @include flex-center;
+    justify-content: center;
+
+    .spinner {
+      @include flex-column;
+      align-items: center;
+      gap: var(--spacing-3);
+      color: var(--primary);
+
+      i {
+        font-size: var(--font-size-2xl);
+      }
+
+      span {
+        font-size: var(--font-size-sm);
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Modal Styles
+.modal-overlay {
+  @include modal-base;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  align-items: center;
+  justify-content: flex-end;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease;
+}
+
+.modal-container {
+  animation: slideInCenter 0.3s ease;
+}
+
+.modal-overlay-1 {
+  @include modal-base;
+  background: rgba(0, 0, 0, 0.3);
+  backdrop-filter: blur(2px);
+  align-items: stretch;
+  justify-content: flex-end;
+  animation: fadeIn 0.3s ease;
+  z-index: 1000;
+}
+
+.modal-container-1,
+.modal-container-1 {
+  background: var(--white);
+  width: 500px;
+  max-width: 90vw;
+  height: 100vh;
+  overflow: hidden;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.1);
+  animation: slideInRight 0.3s ease;
+  @include flex-column;
+
+  &.closing {
+    animation: slideOutRight 0.3s ease forwards;
+  }
+}
+
+.filter-modal-header {
+  @include flex-between;
+  padding: var(--spacing-5) var(--spacing-6);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--primary);
+  color: var(--white);
+  flex-shrink: 0;
+
+  h3 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    @include flex-center;
+    gap: var(--spacing-2);
+
+    i {
+      font-size: var(--font-size-base);
+    }
+  }
+
+  .close-btn {
+    @include button-base;
+    background: rgba(var(--white-rgb), 0.2);
+    color: var(--white);
+    width: 32px;
+    height: 32px;
+    border-radius: var(--border-radius-full);
+    padding: 0;
+
+    &:hover {
+      background: rgba(var(--white-rgb), 0.3);
+      transform: scale(1.05);
+    }
+  }
+}
+
+.filter-modal-content {
+  padding: var(--spacing-6);
+  flex: 1;
+  overflow-y: auto;
+  background: var(--white);
+  @include custom-scrollbar;
+}
+
+.filter-group {
+  margin-bottom: var(--spacing-8);
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+
+  .filter-label {
+    @include flex-center;
+    gap: var(--spacing-2);
+    font-weight: 600;
+    color: var(--gray-700);
+    margin-bottom: var(--spacing-3);
+    font-size: var(--font-size-sm);
+
+    i {
+      color: var(--primary);
+      width: 16px;
+    }
+  }
+}
+
+
+.filter-modal-footer {
+  padding: var(--spacing-5) var(--spacing-6);
+  border-top: 1px solid var(--border-color);
+  background: var(--gray-50);
+  flex-shrink: 0;
+
+  .applied-filters {
+    margin-bottom: var(--spacing-4);
+
+    .filter-summary {
+      @include flex-center;
+      gap: var(--spacing-2);
+      font-size: var(--font-size-sm);
+      color: var(--primary);
+      font-weight: 500;
+
+      i {
+        font-size: var(--font-size-xs);
+      }
+    }
+  }
+
+  .filter-actions {
+    @include flex-center;
+    gap: var(--spacing-3);
+    justify-content: flex-end;
+
+    button {
+      @include task-button;
+      padding: var(--spacing-2) var(--spacing-5);
+
+      &.btn-clear {
+        background: var(--white);
+        color: var(--gray-600);
+        border: 1px solid var(--border-color);
+
+        &:hover {
+          background: var(--gray-50);
+          color: var(--gray-700);
+        }
+      }
+
+      &.btn-apply {
+        background: var(--primary);
+        color: var(--white);
+
+        &:hover {
+          background: var(--primary-dark);
+          transform: translateY(-1px);
+        }
+      }
+    }
+  }
+}
+
+// Animations
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOutRight {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

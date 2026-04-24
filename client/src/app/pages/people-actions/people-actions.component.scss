@@ -1,0 +1,191 @@
+@use "../../../variables.scss" as *;
+@use "../../../mixins.scss" as *;
+
+.error-state {
+  @include flex-center;
+  justify-content: center;
+  height: 100%;
+  padding: var(--spacing-8);
+}
+
+.error-content {
+  text-align: center;
+  max-width: 400px;
+}
+
+.error-icon {
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--spacing-4);
+}
+
+.retry-btn {
+  margin-top: var(--spacing-4);
+  padding: var(--spacing-2) var(--spacing-4);
+  background: var(--primary);
+  color: var(--white);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: var(--transition-fast);
+
+  &:hover {
+    background: var(--primary-dark);
+  }
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.task-board-container {
+  padding: var(--spacing-5);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5);
+
+  .tab-navigation {
+    display: flex;
+    gap: var(--spacing-3);
+    padding: 0 var(--spacing-5);
+    margin-bottom: var(--spacing-1);
+
+    button {
+      padding: var(--spacing-2) var(--spacing-4);
+      border: none;
+      background: none;
+      border-radius: var(--border-radius);
+      font-size: var(--font-size-sm);
+      font-weight: 500;
+      color: var(--gray-500);
+      cursor: pointer;
+      transition: var(--transition-fast);
+
+      &:hover {
+        background: var(--gray-100);
+        color: var(--gray-800);
+      }
+
+      &.active {
+        background: #deebff;
+        color: var(--primary-dark);
+      }
+    }
+  }
+
+  app-task-board {
+    flex: 1;
+    min-height: 0;
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .people-actions-container {
+    .tab-navigation {
+      padding: var(--spacing-5) var(--spacing-10) 0;
+    }
+  }
+}
+
+@include responsive-mobile {
+  .people-actions-container {
+    .tab-navigation {
+      padding: var(--spacing-4) var(--spacing-5) 0;
+
+      .tab-header {
+        margin-bottom: var(--spacing-5);
+
+        h1 {
+          font-size: var(--font-size-2xl);
+        }
+
+        p {
+          font-size: var(--font-size-sm);
+        }
+
+        .task-summary {
+          .status-counts {
+            gap: var(--spacing-3);
+
+            .status-badge {
+              font-size: var(--font-size-xs);
+              padding: var(--spacing-1) var(--spacing-2);
+            }
+          }
+        }
+      }
+
+      .tab-buttons {
+        flex-wrap: wrap;
+        gap: var(--spacing-1);
+
+        .tab-button {
+          padding: var(--spacing-2) var(--spacing-4);
+          font-size: var(--font-size-sm);
+
+          i {
+            font-size: var(--font-size-xs);
+          }
+        }
+      }
+    }
+
+    .error-state,
+    .empty-state {
+      .error-content,
+      .empty-content {
+        margin: var(--spacing-5);
+        padding: var(--spacing-8) var(--spacing-6);
+
+        i {
+          font-size: 48px;
+        }
+
+        h3 {
+          font-size: var(--font-size-xl);
+        }
+
+        p {
+          font-size: var(--font-size-sm);
+        }
+      }
+    }
+
+    .tab-loading-overlay {
+      .loading-content {
+        margin: var(--spacing-5);
+        padding: var(--spacing-6);
+
+        .spinner i {
+          font-size: var(--font-size-2xl);
+        }
+
+        p {
+          font-size: var(--font-size-sm);
+        }
+      }
+    }
+  }
+}
+
+// Animation classes
+.tab-button.active {
+  animation: fadeInUp 0.3s ease;
+}
+
+.status-badge {
+  animation: fadeInUp 0.4s ease;
+}
+
+.error-content,
+.empty-content,
+.loading-content {
+  animation: fadeInUp 0.4s ease;
+}

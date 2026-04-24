@@ -1,0 +1,170 @@
+
+  <div class="archived-tasks-container">
+    <div class="page-header">
+      <div class="header-content">
+        <h1>Archived Tasks</h1>
+        <p>Review tasks that have been completed and archived</p>
+      </div>
+      <div class="search-container">
+        <div class="search-box">
+          <input
+            type="text"
+            [(ngModel)]="searchTerm"
+            placeholder="Search tasks..."
+            (keyup.enter)="onSearch()"
+          />
+          <button class="search-btn" (click)="onSearch()">
+            <i class="fas fa-search"></i>
+          </button>
+          <button *ngIf="searchTerm" class="clear-btn" (click)="clearSearch()">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="isLocalLoading && archivedTasks.length === 0">
+      <div class="local-loader">
+        <div class="loader-spinner">
+          <div class="spinner"></div>
+        </div>
+        <div class="loader-text">Loading archived tasks...</div>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-container" *ngIf="error && !isLocalLoading">
+      <div class="error-icon">
+        <i class="fas fa-exclamation-circle"></i>
+      </div>
+      <p>{{ error }}</p>
+      <button class="retry-btn" (click)="loadArchivedTasks()">Try Again</button>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!error && !isLocalLoading && archivedTasks.length === 0">
+      <div class="empty-icon">
+        <i class="fas fa-archive"></i>
+      </div>
+      <h3>No archived tasks found</h3>
+      <p>There are no archived tasks matching your criteria.</p>
+    </div>
+
+    <!-- Tasks List -->
+    <div class="tasks-container" *ngIf="!error && (!isLocalLoading || archivedTasks.length > 0)">
+      <div class="tasks-header">
+        <div class="task-column task-title-col">Title</div>
+        <div class="task-column task-priority-col">Priority</div>
+        <div class="task-column task-department-col">Department</div>
+        <div class="task-column task-assignee-col">Assignee</div>
+        <div class="task-column task-completed-col">Completed</div>
+        <div class="task-column task-archived-col">Archived</div>
+        <div class="task-column task-actions-col">Actions</div>
+      </div>
+
+      <div class="tasks-list">
+        <div
+          class="task-row"
+          *ngFor="let task of archivedTasks"
+          (click)="openTaskModal(task)"
+        >
+          <div class="task-column task-title-col">
+            <span class="task-title">{{ task.title }}</span>
+            <p class="task-summary">
+              {{ task.insightSummary | slice: 0 : 50
+              }}{{ task.insightSummary.length > 50 ? "..." : "" }}
+            </p>
+          </div>
+          <div class="task-column task-priority-col">
+            <span
+              class="priority-badge"
+              [ngClass]="getPriorityClass(task.priority)"
+            >
+              {{ task.priority }}
+            </span>
+          </div>
+          <div class="task-column task-department-col">
+            {{ task.assignee?.departmentId || "N/A" }}
+          </div>
+          <div class="task-column task-assignee-col">
+            <div class="assignee-info" *ngIf="task.assignee">
+              <img
+                [src]="task.assignee.img || 'assets/images/images.jpeg'"
+                [alt]="task.assignee.firstName"
+                class="assignee-avatar"
+              />
+              <span
+                >{{ task.assignee.firstName }}
+                {{ task.assignee.lastName }}</span
+              >
+            </div>
+            <span *ngIf="!task.assignee">Unassigned</span>
+          </div>
+          <div class="task-column task-completed-col">
+            {{ formatDate(task.completedAt) }}
+          </div>
+          <div class="task-column task-archived-col">
+            {{ formatDate(task.lastUpdatedAt) }}
+          </div>
+          <div class="task-column task-actions-col">
+            <button
+              class="view-btn"
+              (click)="$event.stopPropagation(); openTaskModal(task)"
+            >
+              <i class="fas fa-eye"></i> View
+            </button>
+          </div>
+        </div>
+
+        <!-- Pagination Loading Indicator -->
+        <div *ngIf="isLocalLoading && archivedTasks.length > 0" class="pagination-loader">
+          <div class="small-spinner"></div>
+          <span>Loading more tasks...</span>
+        </div>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination-container" *ngIf="totalPages > 1">
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === 1 || isLocalLoading"
+          (click)="onPageChange(1)"
+        >
+          <i class="fas fa-angle-double-left"></i>
+        </button>
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === 1 || isLocalLoading"
+          (click)="onPageChange(currentPage - 1)"
+        >
+          <i class="fas fa-angle-left"></i>
+        </button>
+        <span class="page-info"
+          >Page {{ currentPage }} of {{ totalPages }}</span
+        >
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === totalPages || isLocalLoading"
+          (click)="onPageChange(currentPage + 1)"
+        >
+          <i class="fas fa-angle-right"></i>
+        </button>
+        <button
+          class="pagination-btn"
+          [disabled]="currentPage === totalPages || isLocalLoading"
+          (click)="onPageChange(totalPages)"
+        >
+          <i class="fas fa-angle-double-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Task Detail Modal -->
+  <app-task-modal
+    *ngIf="isModalOpen"
+    [task]="selectedTask"
+    [isOpen]="isModalOpen"
+    (closeModal)="closeTaskModal()"
+  ></app-task-modal>

@@ -1,0 +1,113 @@
+@use "../../../../variables.scss" as *;
+@use "../../../../mixins.scss" as *;
+
+.loader-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(var(--white-rgb), 0.8);
+  @include flex-center;
+  justify-content: center;
+  z-index: var(--z-tooltip);
+  backdrop-filter: blur(2px);
+  animation: fadeIn var(--transition-fast);
+}
+
+.loader-container {
+  @include flex-column;
+  align-items: center;
+  gap: var(--spacing-4);
+  padding: var(--spacing-6);
+  background: var(--white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: slideInUp var(--transition-normal);
+}
+
+.loader-spinner {
+  position: relative;
+}
+
+.spinner {
+  @include loading-spinner;
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--gray-200);
+  border-top: 4px solid var(--primary);
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    right: -4px;
+    bottom: -4px;
+    border: 2px solid transparent;
+    border-top: 2px solid var(--primary-dark);
+    border-radius: var(--border-radius-full);
+    animation: spin 1.5s linear infinite reverse;
+  }
+}
+
+.loader-text {
+  color: var(--text-secondary);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  margin: 0;
+  text-align: center;
+}
+
+// Dark theme support
+.dark-theme {
+  .loader-overlay {
+    background: rgba(var(--black-rgb), 0.8);
+  }
+
+  .loader-container {
+    background: var(--gray-800);
+  }
+
+  .loader-text {
+    color: var(--white);
+  }
+
+  .spinner {
+    border-color: var(--gray-600);
+    border-top-color: var(--primary);
+
+    &::before {
+      border-top-color: var(--primary-light);
+    }
+  }
+}
+
+// Mobile responsiveness
+@include responsive-mobile {
+  .loader-container {
+    padding: var(--spacing-5);
+  }
+
+  .spinner {
+    width: 40px;
+    height: 40px;
+  }
+
+  .loader-text {
+    font-size: var(--font-size-sm);
+  }
+}
+
+// Reduced motion support
+@media (prefers-reduced-motion: reduce) {
+  .loader-overlay,
+  .loader-container {
+    animation: none;
+  }
+
+  .spinner,
+  .spinner::before {
+    animation: none;
+  }
+}

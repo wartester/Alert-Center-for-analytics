@@ -1,0 +1,205 @@
+@use "../../../../../variables.scss" as *;
+@use "../../../../../mixins.scss" as *;
+
+.modal-overlay {
+  @include modal-base;
+  justify-content: flex-end;
+  z-index: var(--z-modal);
+}
+
+.modal-container {
+  background: white;
+  width: 500px;
+  max-width: 90vw;
+  height: 100vh;
+  overflow-y: auto;
+  animation: slideInRight 0.3s ease;
+  @include flex-column;
+}
+
+.modal-header {
+  @include flex-between;
+  padding: var(--spacing-5) var(--spacing-6);
+  border-bottom: 1px solid var(--border-color);
+  background: var(--primary);
+  color: var(--white);
+  max-height: 73px;
+
+  h2 {
+    font-size: var(--font-size-xl);
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .modal-close {
+    @include button-base;
+    background: none;
+    color: var(--white);
+    padding: var(--spacing-2);
+    border-radius: var(--border-radius-full);
+
+    &:hover {
+      background: rgba(var(--white-rgb), 0.2);
+    }
+  }
+}
+
+.modal-body {
+  flex: 1;
+  padding: var(--spacing-8);
+  overflow-y: auto;
+}
+
+.modal-footer {
+  padding: var(--spacing-6) var(--spacing-8);
+  border-top: 1px solid var(--border-color);
+  @include flex-center;
+  gap: var(--spacing-3);
+  justify-content: flex-end;
+  background: var(--gray-50);
+}
+
+// Form Styles
+.task-form {
+  .form-group {
+    @include form-field;
+
+    .form-input,
+    .form-textarea,
+    .form-select {
+      @include form-input;
+
+      &.error {
+        @include error-state;
+      }
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 100px;
+      font-family: inherit;
+    }
+  }
+
+  .form-row {
+    @include form-grid(2);
+  }
+}
+
+// File upload styling
+.file-upload-container {
+  border: 1px dashed var(--border-color);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-4);
+  background-color: var(--gray-50);
+  transition: var(--transition-normal);
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--primary);
+    background-color: rgba(var(--primary-rgb), 0.05);
+  }
+
+  .upload-prompt {
+    @include flex-column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-5) 0;
+
+    svg {
+      color: var(--text-muted);
+      margin-bottom: var(--spacing-3);
+    }
+
+    p {
+      margin: 0;
+      font-size: var(--font-size-sm);
+      color: var(--text-muted);
+      text-align: center;
+    }
+  }
+
+  input[type="file"] {
+    display: none;
+  }
+}
+
+.file-list {
+  margin-top: var(--spacing-4);
+
+  .file-item {
+    @include flex-between;
+    padding: var(--spacing-2) var(--spacing-3);
+    background-color: var(--gray-100);
+    border-radius: var(--border-radius);
+    margin-bottom: var(--spacing-2);
+
+    .file-info {
+      @include flex-center;
+      gap: var(--spacing-2);
+      font-size: var(--font-size-sm);
+      color: var(--text-primary);
+
+      svg {
+        color: var(--text-muted);
+      }
+    }
+
+    .remove-btn {
+      @include button-base;
+      background: none;
+      color: var(--error);
+      padding: var(--spacing-1);
+      border-radius: var(--border-radius);
+
+      &:hover {
+        background-color: rgba(239, 68, 68, 0.1);
+      }
+    }
+  }
+}
+
+// Button Styles
+.btn-primary {
+  @include button-base;
+  background: var(--primary);
+  color: var(--white);
+  padding: var(--spacing-3) var(--spacing-6);
+  border-radius: var(--border-radius-lg);
+  font-weight: 600;
+  @include flex-center;
+  gap: var(--spacing-2);
+
+  &:hover:not(:disabled) {
+    background: var(--primary-dark);
+  }
+}
+
+.btn-secondary {
+  @include button-base;
+  background: var(--gray-50);
+  color: var(--text-muted);
+  border: 2px solid var(--border-color);
+  padding: var(--spacing-3) var(--spacing-6);
+  border-radius: var(--border-radius-lg);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--gray-100);
+    border-color: var(--gray-300);
+  }
+}
+
+// Responsive Design
+@include responsive-mobile {
+  .modal-container {
+    width: 100vw;
+  }
+
+  .modal-header,
+  .modal-body,
+  .modal-footer {
+    padding-left: var(--spacing-5);
+    padding-right: var(--spacing-5);
+  }
+}

@@ -1,0 +1,391 @@
+.archived-tasks-container {
+  padding: 20px;
+  background-color: #f8f9fa;
+  min-height: calc(100vh - 60px);
+
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+
+    .header-content {
+      h1 {
+        font-size: 28px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+      }
+
+      p {
+        color: #6c757d;
+        font-size: 16px;
+        margin: 0;
+      }
+    }
+
+    .search-container {
+      .search-box {
+        display: flex;
+        align-items: center;
+        background-color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+
+        input {
+          padding: 12px 16px;
+          border: none;
+          outline: none;
+          width: 250px;
+          font-size: 14px;
+
+          &::placeholder {
+            color: #adb5bd;
+          }
+        }
+
+        .search-btn,
+        .clear-btn {
+          background: none;
+          border: none;
+          padding: 0 16px;
+          cursor: pointer;
+          height: 40px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: #6c757d;
+
+          &:hover {
+            color: #333;
+          }
+        }
+      }
+    }
+  }
+
+  .error-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0;
+
+    .error-icon {
+      font-size: 48px;
+      color: #dc3545;
+      margin-bottom: 16px;
+    }
+
+    p {
+      color: #6c757d;
+      font-size: 16px;
+      margin-bottom: 20px;
+    }
+
+    .retry-btn {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #0069d9;
+      }
+    }
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 0;
+
+    .empty-icon {
+      font-size: 48px;
+      color: #6c757d;
+      margin-bottom: 16px;
+    }
+
+    h3 {
+      font-size: 20px;
+      font-weight: 500;
+      color: #495057;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: #6c757d;
+      font-size: 16px;
+    }
+  }
+
+  .tasks-container {
+    background-color: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+
+    .tasks-header {
+      display: flex;
+      background-color: #f8f9fa;
+      padding: 12px 20px;
+      border-bottom: 1px solid #dee2e6;
+      font-weight: 600;
+      color: #495057;
+      font-size: 14px;
+    }
+
+    .task-column {
+      padding: 0 8px;
+
+      &.task-title-col {
+        flex: 3;
+      }
+
+      &.task-priority-col,
+      &.task-department-col,
+      &.task-assignee-col,
+      &.task-completed-col,
+      &.task-archived-col {
+        flex: 1;
+        display: flex;
+        align-items: center;
+      }
+
+      &.task-actions-col {
+        flex: 0.5;
+        display: flex;
+        justify-content: center;
+      }
+    }
+
+    .tasks-list {
+      &::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: #f3f4f6;
+        border-radius: 3px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+        transition: background 0.2s ease;
+      }
+
+      &::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+      }
+      .task-row {
+        display: flex;
+        padding: 16px 20px;
+        border-bottom: 1px solid #f2f2f2;
+        cursor: pointer;
+        transition: background-color 0.2s;
+
+        &:hover {
+          background-color: #f8f9fa;
+        }
+
+        .task-title-col {
+          .task-title {
+            display: block;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: #212529;
+          }
+
+          .task-summary {
+            margin: 0;
+            font-size: 13px;
+            color: #6c757d;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+          }
+        }
+
+        .task-priority-col {
+          .priority-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: capitalize;
+
+            &.priority-critical {
+              background-color: #f8d7da;
+              color: #721c24;
+            }
+
+            &.priority-high {
+              background-color: #fff3cd;
+              color: #856404;
+            }
+
+            &.priority-performance {
+              background-color: #d1ecf1;
+              color: #0c5460;
+            }
+
+            &.priority-attention {
+              background-color: #d6d8db;
+              color: #383d41;
+            }
+
+            &.priority-normal {
+              background-color: #e2e3e5;
+              color: #383d41;
+            }
+          }
+        }
+
+        .task-assignee-col {
+          .assignee-info {
+            display: flex;
+            align-items: center;
+
+            .assignee-avatar {
+              width: 24px;
+              height: 24px;
+              border-radius: 50%;
+              object-fit: cover;
+              margin-right: 8px;
+            }
+
+            span {
+              font-size: 14px;
+              white-space: nowrap;
+              overflow: hidden;
+              text-overflow: ellipsis;
+            }
+          }
+        }
+
+        .task-actions-col {
+          .view-btn {
+            background-color: transparent;
+            border: 1px solid #007bff;
+            color: #007bff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+
+            &:hover {
+              background-color: #007bff;
+              color: white;
+            }
+
+            i {
+              margin-right: 4px;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  .pagination-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 24px;
+
+    .pagination-btn {
+      background-color: white;
+      border: 1px solid #dee2e6;
+      padding: 6px 12px;
+      margin: 0 4px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: all 0.2s;
+
+      &:hover:not([disabled]) {
+        background-color: #f8f9fa;
+        border-color: #adb5bd;
+      }
+
+      &[disabled] {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+
+    .page-info {
+      margin: 0 16px;
+      color: #6c757d;
+      font-size: 14px;
+    }
+  }
+
+  /* Loading States */
+  .loading-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 200px;
+
+    .local-loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+
+      .loader-spinner {
+        .spinner {
+          width: 32px;
+          height: 32px;
+          border: 3px solid #f3f4f6;
+          border-top: 3px solid #3b82f6;
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+        }
+      }
+
+      .loader-text {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .pagination-loader {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    gap: 0.75rem;
+    color: #6b7280;
+    font-size: 0.875rem;
+
+    .small-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #f3f4f6;
+      border-top: 2px solid #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+}

@@ -1,0 +1,59 @@
+@use "../../../variables.scss" as *;
+@use "../../../mixins.scss" as *;
+
+body {
+  font-family: var(--font-family);
+  margin: 0;
+  @include flex-center;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: var(--gray-600);
+}
+
+.error-container {
+  @include card-base;
+  text-align: left;
+  padding: var(--spacing-5);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+h1 {
+  color: var(--error);
+  font-size: 4.5rem;
+  margin-bottom: var(--spacing-1);
+  font-weight: 700;
+}
+
+h2 {
+  color: var(--gray-800);
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-4);
+  font-weight: 600;
+}
+
+p,
+ul {
+  color: var(--gray-700);
+  font-size: var(--font-size-lg);
+  margin-bottom: var(--spacing-3);
+  line-height: 1.5;
+}
+
+.button-container {
+  margin-top: var(--spacing-5);
+}
+
+.button {
+  @include button-base;
+  background-color: var(--primary);
+  color: var(--white);
+  padding: var(--spacing-3) var(--spacing-6);
+  text-decoration: none;
+  border-radius: var(--border-radius);
+  font-weight: 500;
+
+  &:hover {
+    background-color: var(--primary-dark);
+  }
+}

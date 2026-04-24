@@ -1,0 +1,185 @@
+<div class="kanban-board">
+  <div class="board-header">
+    <div>
+      <h1>{{ title }}</h1>
+      <p>{{ subTitle }}</p>
+    </div>
+    <div class="board-controls">
+      <app-secondary-button
+        [icon]="'fa-filter'"
+        [text]="'Filters'"
+        (click)="showFilterBar = true"
+        *ngIf="!showFilterBar"
+      ></app-secondary-button>
+
+      <app-primary-button
+        [icon]="'fa-archive'"
+        [text]="'Archived Tasks'"
+        (click)="navigateArchivedTasks()"
+      ></app-primary-button>
+    </div>
+  </div>
+
+  <!-- Enhanced Filter Modal -->
+  <div
+    class="modal-overlay-1"
+    *ngIf="showFilterBar"
+    (click)="showFilterBar = false"
+  >
+    <div class="modal-container-1" (click)="$event.stopPropagation()">
+      <div class="filter-modal-header">
+        <h3><i class="fas fa-filter"></i> Filter Tasks</h3>
+        <button class="close-btn" (click)="showFilterBar = false">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+
+      <div class="filter-modal-content">
+        <!-- Priority Filter -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-exclamation-triangle"></i>
+            Priority
+          </label>
+          <app-dropdown
+            [options]="priorityDropdownOptions"
+            placeholder="Select priorities"
+            [multiple]="true"
+            [searchable]="false"
+            [maxDisplayTags]="2"
+            label=""
+            [formControl]="priorityControl"
+            (selectionChange)="onPrioritySelectionChange($event)"
+          ></app-dropdown>
+        </div>
+
+        <!-- Users Filter -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-users"></i>
+            Assigned Users
+          </label>
+          <app-dropdown
+            [options]="userDropdownOptions"
+            placeholder="Select users"
+            [multiple]="true"
+            [searchable]="true"
+            [maxDisplayTags]="2"
+            label=""
+            [formControl]="usersControl"
+            (selectionChange)="onUsersSelectionChange($event)"
+          ></app-dropdown>
+        </div>
+
+        <!-- Departments Filter -->
+        <div class="filter-group">
+          <label class="filter-label">
+            <i class="fas fa-building"></i>
+            Departments
+          </label>
+          <app-dropdown
+            [options]="departmentDropdownOptions"
+            placeholder="Select departments"
+            [multiple]="true"
+            [searchable]="false"
+            [maxDisplayTags]="2"
+            label=""
+            [formControl]="departmentsControl"
+            (selectionChange)="onDepartmentsSelectionChange($event)"
+          ></app-dropdown>
+        </div>
+      </div>
+
+      <div class="filter-modal-footer">
+        <div class="applied-filters" *ngIf="hasActiveFilters()">
+          <span class="filter-summary">
+            <i class="fas fa-info-circle"></i>
+            {{ getFilterSummary() }}
+          </span>
+        </div>
+        <div class="filter-actions">
+          <button class="btn-clear" (click)="clearFilters()">
+            <i class="fas fa-eraser"></i>
+            Clear All
+          </button>
+          <button class="btn-apply" (click)="applyFilters()">
+            <i class="fas fa-check"></i>
+            Apply Filters
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="kanban-columns" cdkDropListGroup>
+    <div
+      *ngFor="let column of columns"
+      class="kanban-column"
+      [style.border-top]="'4px solid ' + column.color"
+    >
+      <div class="column-header">
+        <div class="column-title">
+          <span>{{ column.title }}</span>
+          <span class="task-count">{{ column.tasks.length }}</span>
+        </div>
+      </div>
+
+      <div class="task-list" (scroll)="onScroll($event, column)">
+        <div
+          cdkDropList
+          [cdkDropListData]="column.tasks"
+          [id]="column.id"
+          (cdkDropListDropped)="onTaskDrop($event)"
+        >
+          <div
+            *ngFor="let task of column.tasks; trackBy: trackByTaskId"
+            class="task-item"
+            cdkDrag
+            [cdkDragData]="task"
+          >
+            <app-task-card
+              [task]="task"
+              (statusChange)="onTaskStatusChanged($event)"
+              (viewDetails)="openTaskModal(task)"
+            ></app-task-card>
+            <!-- <task-card
+              [task]="task"
+              
+              (viewDetails)="openTaskModal(task)"
+            >
+            </task-card> -->
+
+            <!-- Drag placeholder -->
+            <div class="drag-placeholder" *cdkDragPlaceholder></div>
+          </div>
+
+          <!-- Empty state -->
+          <div *ngIf="column.tasks.length === 0" class="empty-column">
+            <div class="empty-content">
+              <i class="fas fa-tasks"></i>
+              <p>No tasks in {{ column.title.toLowerCase() }}</p>
+            </div>
+          </div>
+
+          <!-- Loading State -->
+          <app-loader *ngIf="isLocalLoading" style="position: relative;"></app-loader>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Use shared loader component -->
+  <app-loader *ngIf="isGlobalLoading" style="position: relative;"></app-loader>
+
+  <!-- Task details modal -->
+  <div class="modal-overlay" *ngIf="selectedTask" (click)="onModalClose()">
+    <div class="modal-container" (click)="$event.stopPropagation()">
+      <app-task-modal
+        [isOpen]="isModalOpen"
+        [task]="selectedTask"
+        [isHRHeadMode]="isHRHeadMode"
+        (closeModal)="onModalClose()"
+      ></app-task-modal>
+    </div>
+  </div>
+</div>

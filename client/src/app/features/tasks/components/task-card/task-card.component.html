@@ -1,0 +1,44 @@
+<div
+  class="task-card"
+  [ngClass]="'status-' + task.status"
+  (click)="viewDetails.emit()"
+>
+  <div class="card-header">
+    <span class="priority-tag">{{ task.priority }}</span>
+    <span class="timestamp">Created: {{ getTimeAgo(task.createdAt) }}</span>
+  </div>
+
+  <h3 class="title">{{ task.title }}</h3>
+  <p class="description">{{ task.insightSummary }}</p>
+
+  <div class="assignee-info" *ngIf="task.assignee">
+    <img
+      [src]="task.assignee.img || 'assets/images/images.jpeg'"
+      alt="{{ task.assignee.firstName }}"
+      class="assignee-avatar"
+    />
+    <span>{{ task.assignee.firstName + " " + task.assignee.lastName }}</span>
+    <span class="last-updated">Last update: {{ getLastUpdatedTime() }}</span>
+  </div>
+
+  <div class="assignee-info" *ngIf="!task.assignee">
+    <img
+      src="assets/images/images.jpeg"
+      alt="Unassigned"
+      class="assignee-avatar"
+    />
+    <span>Unassigned</span>
+    <span class="last-updated">Last update: {{ getLastUpdatedTime() }}</span>
+  </div>
+
+  <div class="card-footer">
+    <div class="comments">
+      <i class="far fa-comment-dots"></i> {{ getCommentsCount() }} comment{{
+        getCommentsCount() === 1 ? "," : "s,"
+      }}
+      <i class="far fa-file"></i> {{ getAttachmentsCount() }} attachment{{
+        getAttachmentsCount() === 1 ? "" : "s"
+      }}
+    </div>
+  </div>
+</div>

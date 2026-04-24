@@ -1,0 +1,169 @@
+@use "../../../../variables.scss" as *;
+@use "../../../../mixins.scss" as *;
+
+.delete-modal-overlay {
+  @include modal-base;
+  padding: var(--spacing-5);
+  box-sizing: border-box;
+  z-index: var(--z-modal);
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.delete-modal-container {
+  @include modal-content;
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow: hidden;
+  position: relative;
+}
+
+.modal-content {
+  padding: 0;
+}
+
+.modal-header {
+  padding: var(--spacing-6) var(--spacing-6) var(--spacing-5);
+  border-bottom: 1px solid var(--border-color);
+  position: relative;
+
+  .header-content {
+    @include flex-center;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+  }
+
+  .icon-container {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--border-radius-full);
+    @include flex-center;
+    justify-content: center;
+    margin-top: var(--spacing-1);
+
+    .fa-exclamation-triangle {
+      font-size: var(--font-size-2xl);
+
+      &.text-warning {
+        color: var(--warning);
+        background-color: rgba(245, 158, 11, 0.1);
+        border-radius: var(--border-radius-full);
+        padding: var(--spacing-3);
+      }
+
+      &.text-danger {
+        color: var(--error);
+        background-color: rgba(239, 68, 68, 0.1);
+        border-radius: var(--border-radius-full);
+        padding: var(--spacing-3);
+      }
+    }
+  }
+
+  .title-section {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .modal-title {
+    font-size: var(--font-size-xl);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 var(--spacing-2) 0;
+    line-height: 1.25;
+  }
+
+  .modal-message {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    margin: 0 0 var(--spacing-3) 0;
+    line-height: 1.5;
+  }
+
+  .item-highlight {
+    background: var(--gray-50);
+    border: 1px solid var(--gray-300);
+    border-radius: var(--border-radius);
+    padding: var(--spacing-2) var(--spacing-3);
+    font-size: var(--font-size-xs);
+    color: var(--text-secondary);
+    word-break: break-all;
+
+    strong {
+      color: var(--text-primary);
+    }
+  }
+
+  .close-btn {
+    @include button-base;
+    position: absolute;
+    top: var(--spacing-4);
+    right: var(--spacing-4);
+    background: none;
+    color: var(--text-muted);
+    font-size: var(--font-size-base);
+    padding: var(--spacing-2);
+    border-radius: var(--border-radius);
+
+    &:hover:not(:disabled) {
+      background: var(--gray-50);
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.modal-actions {
+  padding: var(--spacing-5) var(--spacing-6) var(--spacing-6);
+  @include flex-center;
+  gap: var(--spacing-3);
+  justify-content: flex-end;
+  background: var(--gray-50);
+}
+
+.btn {
+  @include button-base;
+  padding: var(--spacing-2) var(--spacing-5);
+  border-radius: var(--border-radius-lg);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border: 1px solid transparent;
+  @include flex-center;
+  gap: var(--spacing-2);
+  min-width: 100px;
+  justify-content: center;
+
+  i {
+    font-size: var(--font-size-xs);
+  }
+
+  &.btn-secondary {
+    background: var(--white);
+    color: var(--text-secondary);
+    border-color: var(--gray-300);
+
+    &:hover:not(:disabled) {
+      background: var(--gray-50);
+      border-color: var(--gray-400);
+    }
+  }
+
+  &.btn-danger {
+    background: var(--error);
+    color: var(--white);
+    border-color: var(--error);
+
+    &:hover:not(:disabled) {
+      background: #dc2626;
+      border-color: #dc2626;
+    }
+
+    &:focus {
+      @include focus-ring;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+    }
+  }
+}

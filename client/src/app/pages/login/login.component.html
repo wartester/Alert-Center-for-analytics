@@ -1,0 +1,93 @@
+<div class="login-page">
+  <div class="login-panel">
+    <img
+      src="https://darwinbox-data-prod-mum.s3.ap-south-1.amazonaws.com/INSTANCE8_a66aa26dde720d_57/logo/a113849130066ae2593e26aa__tenant-avatar-57_1020447825.png"
+      alt="Darwinbox Logo"
+      class="logo"
+    />
+
+    <form
+      [formGroup]="loginForm"
+      (ngSubmit)="onLogin()"
+      class="login-form"
+      novalidate
+    >
+      <!-- EID Field -->
+      <div class="form-group">
+        <input
+          type="text"
+          id="EID"
+          formControlName="EID"
+          placeholder="Employee ID"
+          class="input-field"
+          [class.error]="EID?.invalid && (EID?.dirty || EID?.touched)"
+        />
+        <div
+          class="error-message"
+          *ngIf="EID?.invalid && (EID?.dirty || EID?.touched)"
+        >
+          {{ getErrorMessage("EID") }}
+        </div>
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <div class="password-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            placeholder="Password"
+            class="input-field"
+            [class.error]="
+              password?.invalid && (password?.dirty || password?.touched)
+            "
+          />
+          <span
+            class="fa field-icon"
+            [class.fa-eye]="!showPassword"
+            [class.fa-eye-slash]="showPassword"
+            (click)="togglePassword()"
+          ></span>
+        </div>
+        <div
+          class="error-message"
+          *ngIf="password?.invalid && (password?.dirty || password?.touched)"
+        >
+          {{ getErrorMessage("password") }}
+        </div>
+      </div>
+
+      <!-- Remember Me -->
+      <label class="remember-me">
+        <input type="checkbox" formControlName="rememberMe" />
+        Remember me
+      </label>
+
+      <a href="#" class="forgot-password">Forgot Password</a>
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="login-button"
+        [disabled]="isSubmitting"
+        [class.submitting]="isSubmitting"
+      >
+        <span *ngIf="!isSubmitting">SIGN IN</span>
+        <span *ngIf="isSubmitting">SIGNING IN...</span>
+      </button>
+
+      <!-- Form validation summary (optional) -->
+      <div class="form-errors" *ngIf="loginForm.invalid && loginForm.touched">
+        <p class="error-text">Please fix the errors above before submitting.</p>
+      </div>
+    </form>
+
+    <div class="powered-by">Powered By<br /><strong>darwinbox</strong></div>
+    <div class="footer-links">
+      <a href="#">Cookie Policy</a> | <a href="#">Terms Of Use</a> |
+      <a href="#">Privacy Policy</a>
+    </div>
+    <div class="copyright">© 2025 Darwinbox Digital Solutions Pvt. Ltd.</div>
+  </div>
+</div>

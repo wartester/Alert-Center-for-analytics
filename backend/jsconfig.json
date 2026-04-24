@@ -1,0 +1,10 @@
+{
+    "compilerOptions": {
+      "checkJs": true,
+    //   "noImplicitAny": true,
+    "module": "es2022",      // or 'node16', 'nodenext', etc.
+    "target": "es2022",      // or 'esnext'
+    "moduleResolution": "node"
+    },
+    "include": ["./**/*.js"]
+  }

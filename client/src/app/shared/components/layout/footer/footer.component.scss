@@ -1,0 +1,28 @@
+@use "../../../../../variables.scss" as *;
+@use "../../../../../mixins.scss" as *;
+
+.custom-footer {
+  background-color: var(--gray-100);
+  border-top: 1px solid var(--border-color);
+  padding: var(--spacing-3) 0;
+  text-align: center;
+  font-size: var(--font-size-base);
+  color: var(--text-muted);
+
+  .footer-content {
+    color: var(--text-muted);
+    padding: var(--spacing-3);
+  }
+
+  a {
+    color: var(--primary);
+    text-decoration: none;
+    margin: 0 var(--spacing-1);
+    transition: var(--transition-fast);
+
+    &:hover {
+      text-decoration: underline;
+      color: var(--primary-dark);
+    }
+  }
+}

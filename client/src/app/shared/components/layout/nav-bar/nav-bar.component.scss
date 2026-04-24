@@ -1,0 +1,531 @@
+@use "../../../../../variables.scss" as *;
+@use "../../../../../mixins.scss" as *;
+
+.nav-bar {
+  @include flex-between;
+  padding: 0 var(--spacing-4);
+  background: #1575e1;
+  color: var(--white);
+  height: 70px;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  z-index: 1000;
+
+  .nav-left {
+    @include flex-center;
+    gap: var(--spacing-8);
+    padding: 0;
+    margin: 0;
+    flex: 1;
+
+    .logo {
+      max-height: 70px;
+      height: 70px;
+      background-color: var(--white);
+      flex-shrink: 0;
+    }
+
+    .menu-icon {
+      cursor: pointer;
+      font-size: var(--font-size-2xl);
+      color: var(--white);
+      transition: var(--transition-fast);
+
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+
+    .nav-links {
+      @include flex-center;
+      gap: var(--spacing-8);
+      flex-wrap: wrap;
+    }
+  }
+
+  .brand {
+    font-size: var(--font-size-2xl);
+    font-weight: bold;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .nav-item {
+    color: rgba(255, 255, 255, 0.8);
+    text-decoration: none;
+    border-radius: var(--border-radius);
+    transition: var(--transition-fast);
+    padding: var(--spacing-2) var(--spacing-4);
+    white-space: nowrap;
+
+    &:hover,
+    &.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--white);
+    }
+  }
+
+  .nav-right {
+    @include flex-center;
+    gap: var(--spacing-6);
+    flex-shrink: 0;
+
+    .search,
+    .notifications {
+      position: relative;
+      cursor: pointer;
+      padding: var(--spacing-2);
+      border-radius: var(--border-radius);
+      transition: var(--transition-fast);
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.1);
+      }
+
+      .badge {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--error);
+        color: var(--white);
+        border-radius: var(--border-radius-full);
+        padding: 2px 6px;
+        font-size: var(--font-size-xs);
+        min-width: 16px;
+        text-align: center;
+        font-weight: 500;
+      }
+    }
+
+    .user-profile-wrapper {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+
+      .user-profile {
+        @include flex-center;
+        gap: var(--spacing-2);
+        padding: var(--spacing-1);
+        border-radius: var(--border-radius);
+        transition: var(--transition-fast);
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.1);
+        }
+
+        .avatar {
+          @include avatar(32px);
+          border: 2px solid var(--white);
+          flex-shrink: 0;
+        }
+
+        .user-info {
+          @include flex-column;
+
+          .name {
+            font-size: var(--font-size-sm);
+            font-weight: 600;
+            color: var(--white);
+          }
+
+          .role {
+            font-size: var(--font-size-xs);
+            opacity: 0.8;
+            color: var(--white);
+          }
+        }
+      }
+
+      .dropdown {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        margin-top: var(--spacing-2);
+        z-index: 100;
+
+        .dropbtn {
+          display: none;
+        }
+
+        .dropdown-content {
+          background-color: var(--white);
+          border: 1px solid var(--border-color);
+          border-radius: var(--border-radius-lg);
+          box-shadow: var(--shadow-lg);
+          padding: var(--spacing-2);
+          @include flex-column;
+          min-width: 120px;
+
+          a {
+            padding: var(--spacing-2) var(--spacing-3);
+            text-decoration: none;
+            color: var(--gray-700);
+            border-radius: var(--border-radius);
+            font-size: var(--font-size-sm);
+            transition: var(--transition-fast);
+
+            &:hover {
+              background-color: var(--gray-50);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// Notification dropdown styles
+.notifications-dropdown {
+  position: absolute;
+  top: 70px;
+  right: var(--spacing-5);
+  width: 400px;
+  background-color: var(--white);
+  border-radius: var(--border-radius-xl);
+  box-shadow: var(--shadow-xl);
+  display: none;
+  z-index: 150;
+  overflow: hidden;
+
+  &.show {
+    display: block;
+    animation: slideInRight var(--transition-normal);
+  }
+
+  .notifications-header {
+    @include flex-between;
+    padding: var(--spacing-3) var(--spacing-4);
+    border-bottom: 1px solid var(--border-color);
+
+    h3 {
+      margin: 0;
+      font-size: var(--font-size-base);
+      color: var(--gray-900);
+      font-weight: 600;
+    }
+
+    .btn-text {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: var(--font-size-sm);
+      cursor: pointer;
+      padding: 0;
+      transition: var(--transition-fast);
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+
+  .notifications-body {
+    max-height: 300px;
+    overflow-y: auto;
+    @include custom-scrollbar;
+  }
+
+  .notification-item {
+    @include flex-center;
+    align-items: flex-start;
+    padding: var(--spacing-3) var(--spacing-4);
+    border-bottom: 1px solid var(--border-color);
+    transition: var(--transition-fast);
+
+    &:hover {
+      background-color: var(--gray-50);
+    }
+
+    &.unread {
+      background-color: rgba(var(--primary-rgb), 0.05);
+      border-left: 3px solid var(--primary);
+    }
+
+    .notification-icon {
+      @include flex-center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background-color: rgba(var(--primary-rgb), 0.1);
+      color: var(--primary);
+      border-radius: var(--border-radius-full);
+      margin-right: var(--spacing-3);
+      flex-shrink: 0;
+    }
+
+    .notification-content {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .notification-text {
+      margin: 0;
+      font-size: var(--font-size-sm);
+      color: var(--gray-800);
+      font-weight: 500;
+    }
+
+    .notification-time {
+      margin: var(--spacing-1) 0 0 0;
+      font-size: var(--font-size-xs);
+      color: var(--gray-500);
+    }
+  }
+
+  .no-notifications {
+    padding: var(--spacing-6);
+    text-align: center;
+    color: var(--gray-500);
+
+    i {
+      font-size: var(--font-size-2xl);
+      margin-bottom: var(--spacing-3);
+      display: block;
+    }
+
+    p {
+      margin: 0;
+      font-size: var(--font-size-sm);
+    }
+  }
+}
+
+/* ===== RESPONSIVE BREAKPOINTS ===== */
+
+// Large tablets and small laptops (1024px and below)
+@media (max-width: 1024px) {
+  .nav-bar {
+    padding: 0 var(--spacing-3);
+
+    .nav-left {
+      gap: var(--spacing-6);
+
+      .nav-links {
+        gap: var(--spacing-6);
+      }
+    }
+
+    .nav-right {
+      gap: var(--spacing-4);
+
+      .user-profile-wrapper .user-profile .user-info {
+        .name {
+          font-size: var(--font-size-xs);
+        }
+        .role {
+          font-size: 0.7rem;
+        }
+      }
+    }
+
+    .nav-item {
+      padding: var(--spacing-2) var(--spacing-3);
+      font-size: var(--font-size-sm);
+    }
+  }
+}
+
+// Tablets (768px and below)
+@include responsive-mobile {
+  .nav-bar {
+    padding: 0 var(--spacing-2);
+    height: 60px;
+
+    .nav-left {
+      gap: var(--spacing-4);
+
+      .logo {
+        height: 50px;
+        max-height: 50px;
+      }
+
+      .nav-links {
+        gap: var(--spacing-4);
+      }
+    }
+
+    .nav-right {
+      gap: var(--spacing-3);
+
+      .user-profile-wrapper .user-profile {
+        .avatar {
+          @include avatar(28px);
+        }
+
+        .user-info {
+          .name {
+            font-size: var(--font-size-xs);
+          }
+          .role {
+            font-size: 0.65rem;
+          }
+        }
+      }
+    }
+
+    .nav-item {
+      padding: var(--spacing-1) var(--spacing-2);
+      font-size: var(--font-size-xs);
+    }
+
+    .notifications-dropdown {
+      width: 350px;
+      right: var(--spacing-2);
+      top: 60px;
+    }
+  }
+}
+
+// Small tablets and large phones (640px and below)
+@media (max-width: 640px) {
+  .nav-bar {
+    .nav-left {
+      gap: var(--spacing-3);
+
+      .nav-links {
+        gap: var(--spacing-3);
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        @include custom-scrollbar;
+      }
+    }
+
+    .nav-right {
+      gap: var(--spacing-2);
+
+      .search,
+      .notifications {
+        padding: var(--spacing-2);
+      }
+    }
+
+    .nav-item {
+      padding: var(--spacing-1) var(--spacing-2);
+      font-size: var(--font-size-xs);
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Mobile phones (480px and below)
+@media (max-width: 480px) {
+  .nav-bar {
+    padding: 0 var(--spacing-2);
+    height: 55px;
+    flex-wrap: nowrap;
+
+    .nav-left {
+      gap: var(--spacing-2);
+      min-width: 0;
+      flex: 1;
+
+      .logo {
+        height: 40px;
+        max-height: 40px;
+      }
+
+      .nav-links {
+        display: none;
+      }
+
+      .menu-icon {
+        display: block;
+      }
+    }
+
+    .nav-right {
+      gap: var(--spacing-1);
+      flex-shrink: 0;
+
+      .search {
+        display: none;
+      }
+
+      .notifications {
+        padding: var(--spacing-1);
+      }
+
+      .user-profile-wrapper .user-profile {
+        gap: var(--spacing-1);
+
+        .user-info {
+          display: none;
+        }
+
+        .avatar {
+          @include avatar(24px);
+        }
+      }
+    }
+
+    .notifications-dropdown {
+      width: calc(100vw - var(--spacing-4));
+      right: var(--spacing-2);
+      left: var(--spacing-2);
+      top: 55px;
+      max-width: none;
+    }
+  }
+}
+
+// Very small phones (360px and below)
+@media (max-width: 360px) {
+  .nav-bar {
+    padding: 0 var(--spacing-1);
+
+    .nav-left {
+      gap: var(--spacing-1);
+
+      .logo {
+        height: 35px;
+        max-height: 35px;
+      }
+    }
+
+    .nav-right {
+      gap: 0;
+
+      .notifications {
+        padding: var(--spacing-1);
+      }
+    }
+  }
+}
+
+// Responsive adjustments for notifications
+@media (max-width: 768px) {
+  .notifications-dropdown {
+    width: 100%;
+    right: 0;
+    left: 0;
+    top: 70px;
+    border-radius: 0;
+
+    .notifications-header {
+      padding: var(--spacing-2) var(--spacing-3);
+
+      h3 {
+        font-size: var(--font-size-sm);
+      }
+
+      .btn-text {
+        font-size: var(--font-size-xs);
+      }
+    }
+
+    .notification-item {
+      padding: var(--spacing-2) var(--spacing-3);
+
+      .notification-text {
+        font-size: var(--font-size-xs);
+      }
+
+      .notification-time {
+        font-size: 0.65rem;
+      }
+    }
+  }
+}

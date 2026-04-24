@@ -1,0 +1,44 @@
+@use "../../../../../variables.scss" as *;
+@use "../../../../../mixins.scss" as *;
+
+// Main layout styles to accommodate fixed navbar
+app-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+}
+
+// Content wrapper to provide top padding for fixed navbar
+:host {
+  @include flex-column;
+  min-height: 100vh;
+}
+
+// Main content wrapper with proper spacing for fixed navbar
+.main-content-wrapper {
+  padding-top: 70px; // Height of navbar
+  flex: 1;
+  min-height: calc(100vh - 70px);
+}
+
+// Footer at bottom
+app-footer {
+  margin-top: auto;
+}
+
+// Responsive adjustments
+@include responsive-mobile {
+  .main-content-wrapper {
+    padding-top: 60px; // Adjusted height for mobile navbar
+    min-height: calc(100vh - 60px);
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content-wrapper {
+    padding-top: 55px; // Adjusted height for very small screens
+    min-height: calc(100vh - 55px);
+  }
+}

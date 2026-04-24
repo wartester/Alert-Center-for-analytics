@@ -1,0 +1,40 @@
+<div class="report-modal-overlay" *ngIf="isOpen" (click)="onOverlayClick($event)" role="dialog" aria-modal="true">
+  <div class="report-modal-content">
+    <!-- Modal Header -->
+    <div class="report-modal-header">
+      <div class="header-left">
+        <i class="fas fa-chart-line"></i>
+        <h2 class="report-title">{{ reportTitle }}</h2>
+      </div>
+      <div class="header-actions">
+        <button class="action-btn open-new-tab-btn" (click)="onOpenInNewTab()" title="Open in new tab">
+          <i class="fas fa-external-link-alt"></i>
+        </button>
+        <button class="action-btn download-btn" (click)="onDownload()" title="Download report">
+          <i class="fas fa-download"></i>
+        </button>
+        <button class="action-btn close-btn" (click)="onClose()" title="Close">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal Body with iframe -->
+    <div class="report-modal-body">
+      <div class="loading-indicator" *ngIf="iframeLoading">
+        <div class="spinner"></div>
+        <span>Loading report...</span>
+      </div>
+      
+      <iframe 
+        #iframe
+        *ngIf="safeSrc"
+        [src]="safeSrc"
+        frameborder="0" 
+        class="report-iframe"
+        sandbox="allow-scripts allow-same-origin"
+        (load)="onIframeLoad()">
+      </iframe>
+    </div>
+  </div>
+</div>

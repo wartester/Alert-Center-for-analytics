@@ -1,0 +1,459 @@
+
+@mixin button-base {
+  display: inline-block;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: var(--transition-fast);
+
+  &:hover {
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+@mixin card-base {
+  background: var(--white);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  padding: var(--spacing-4);
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+@mixin text-truncate($lines: 1) {
+  display: -webkit-box;
+  -webkit-line-clamp: $lines;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@mixin flex-between {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@mixin flex-center {
+  display: flex;
+  align-items: center;
+}
+
+@mixin avatar($size: 24px) {
+  width: $size;
+  height: $size;
+  border-radius: var(--border-radius-full);
+  object-fit: cover;
+  border: 2px solid var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+@mixin priority-tag($bg-color, $text-color) {
+  background: rgba($bg-color, 0.1);
+  color: $text-color;
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+@mixin status-border($color) {
+  border-left: 4px solid $color;
+}
+
+@mixin responsive-mobile {
+  @media (max-width: 768px) {
+    @content;
+  }
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin custom-scrollbar {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--gray-100);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--gray-300);
+    border-radius: 3px;
+    transition: background var(--transition-normal);
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--gray-400);
+  }
+}
+
+@mixin loading-spinner {
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@mixin form-input {
+  width: 100%;
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-sm);
+  transition: var(--transition-normal);
+  background: var(--white);
+  color: var(--gray-700);
+
+  &:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+  }
+
+  &::placeholder {
+    color: var(--gray-400);
+  }
+}
+
+@mixin section-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-4);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+// Status and priority styling mixins
+@mixin status-styling($status) {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-transform: uppercase;
+  
+  @if $status == 'completed' {
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--success);
+  } @else if $status == 'in-progress' {
+    background: rgba(var(--primary-rgb), 0.1);
+    color: var(--primary);
+  } @else if $status == 'todo' or $status == 'pending' {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+  } @else {
+    background: var(--gray-100);
+    color: var(--gray-600);
+  }
+}
+
+@mixin priority-styling($priority) {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-transform: capitalize;
+  
+  @if $priority == 'critical' or $priority == 'high' {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--error);
+  } @else if $priority == 'medium' {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--warning);
+  } @else if $priority == 'low' {
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--success);
+  } @else {
+    background: var(--gray-100);
+    color: var(--gray-600);
+  }
+}
+
+// Modal styling mixin
+@mixin modal-base {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease;
+}
+
+@mixin modal-content {
+  background: var(--white);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 90vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideInUp 0.3s ease;
+}
+
+// Grid layout helpers
+@mixin grid-responsive($min-width: 280px) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax($min-width, 1fr));
+  gap: var(--spacing-4);
+}
+
+// Focus states
+@mixin focus-ring {
+  &:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+    border-color: var(--primary);
+  }
+}
+
+// Hover elevation
+@mixin hover-lift {
+  transition: var(--transition-normal);
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// Error state styling
+@mixin error-state {
+  border-color: var(--error);
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+  
+  &::placeholder {
+    color: rgba(239, 68, 68, 0.6);
+  }
+}
+
+// Success state styling
+@mixin success-state {
+  border-color: var(--success);
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.1);
+}
+
+// Glassmorphism effect
+@mixin glassmorphism {
+  background: rgba(var(--white-rgb), 0.95);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(var(--white-rgb), 0.2);
+}
+
+// Panel/Card with glassmorphism
+@mixin glass-panel {
+  @include glassmorphism;
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-6);
+  box-shadow: var(--shadow-lg);
+}
+
+// Form field wrapper
+@mixin form-field {
+  margin-bottom: var(--spacing-4);
+
+  label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-2);
+  }
+
+  .error-message {
+    font-size: var(--font-size-xs);
+    color: var(--error);
+    margin-top: var(--spacing-1);
+    min-height: 15px;
+  }
+}
+
+// Checkbox styling
+@mixin custom-checkbox {
+  input[type="checkbox"] {
+    display: none;
+
+    & + .checkmark {
+      @include flex-center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border-color);
+      border-radius: 3px;
+      transition: var(--transition-normal);
+      cursor: pointer;
+
+      &::after {
+        content: "";
+        width: 6px;
+        height: 10px;
+        border: solid var(--white);
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+        opacity: 0;
+        transition: opacity 0.2s;
+      }
+    }
+
+    &:checked + .checkmark {
+      background: var(--primary);
+      border-color: var(--primary);
+
+      &::after {
+        opacity: 1;
+      }
+    }
+  }
+}
+
+// Password field with toggle
+@mixin password-field {
+  position: relative;
+
+  .input-field {
+    padding-right: calc(var(--spacing-8) + var(--spacing-2));
+  }
+
+  .field-icon {
+    position: absolute;
+    top: 50%;
+    right: var(--spacing-2);
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: var(--gray-500);
+    transition: var(--transition-fast);
+
+    &:hover {
+      color: var(--gray-700);
+    }
+  }
+}
+
+// Search input with icon
+@mixin search-input {
+  position: relative;
+
+  .search-input {
+    @include form-input;
+    padding-right: var(--spacing-8);
+  }
+
+  .search-icon {
+    position: absolute;
+    right: var(--spacing-3);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gray-500);
+    pointer-events: none;
+  }
+}
+
+// Priority badge styling
+@mixin priority-badge($priority: 'default') {
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--border-radius);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  text-transform: capitalize;
+  white-space: nowrap;
+  
+  @if $priority == 'critical' {
+    background: rgba(220, 38, 38, 0.1);
+    color: var(--priority-critical);
+  } @else if $priority == 'high' {
+    background: rgba(234, 88, 12, 0.1);
+    color: var(--priority-high);
+  } @else if $priority == 'medium' {
+    background: rgba(202, 138, 4, 0.1);
+    color: var(--priority-medium);
+  } @else if $priority == 'low' {
+    background: rgba(22, 163, 74, 0.1);
+    color: var(--priority-low);
+  } @else {
+    background: var(--gray-100);
+    color: var(--gray-600);
+  }
+}
+
+// Grid layout for forms
+@mixin form-grid($columns: 2) {
+  display: grid;
+  grid-template-columns: repeat($columns, 1fr);
+  gap: var(--spacing-4);
+
+  @include responsive-mobile {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Animation keyframes
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}

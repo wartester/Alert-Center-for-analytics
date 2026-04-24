@@ -1,0 +1,158 @@
+@use "../../../../../variables.scss" as *;
+@use "../../../../../mixins.scss" as *;
+
+.task-card {
+  @include card-base;
+  @include hover-lift;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+  position: relative;
+
+  // Status borders
+  &.status-In-Progress {
+    @include status-border(var(--status-in-progress));
+  }
+  &.status-Completed {
+    @include status-border(var(--status-completed));
+  }
+  &.status-To-Do {
+    @include status-border(var(--status-todo));
+  }
+
+  .card-header {
+    @include flex-between;
+    margin-bottom: var(--spacing-3);
+
+    .priority-tag {
+      @include priority-tag(var(--primary), var(--primary));
+    }
+
+    .timestamp {
+      color: var(--text-muted);
+      font-size: var(--font-size-xs);
+    }
+  }
+
+  .title {
+    margin: 0 0 var(--spacing-3) 0;
+    font-size: var(--font-size-base);
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.4;
+    @include text-truncate(2);
+  }
+
+  .description {
+    margin: 0 0 var(--spacing-4) 0;
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    @include text-truncate(3);
+  }
+
+  .assignee-info {
+    @include flex-center;
+    gap: var(--spacing-2);
+    margin-bottom: var(--spacing-4);
+    padding: var(--spacing-2) 0;
+    border-top: 1px solid var(--gray-100);
+    font-size: var(--font-size-xs);
+
+    .assignee-avatar {
+      @include avatar(24px);
+    }
+
+    > span:first-of-type {
+      color: var(--text-primary);
+      font-weight: 500;
+      flex: 1;
+    }
+
+    .last-updated {
+      color: var(--text-muted);
+      font-size: var(--font-size-xs);
+      margin-left: auto;
+    }
+  }
+
+  .card-footer {
+    @include flex-between;
+    gap: var(--spacing-3);
+
+    .comments {
+      @include flex-center;
+      gap: var(--spacing-2);
+      color: var(--text-muted);
+      font-size: var(--font-size-xs);
+
+      i {
+        font-size: var(--font-size-sm);
+      }
+    }
+
+    .view-button {
+      @include button-base;
+      background: var(--gray-100);
+      color: var(--text-secondary);
+      padding: var(--spacing-2) var(--spacing-3);
+      font-size: var(--font-size-xs);
+      gap: var(--spacing-1);
+
+      &:hover {
+        background: var(--gray-200);
+        color: var(--text-primary);
+      }
+    }
+  }
+
+  // Drag states
+  &.cdk-drag-preview {
+    box-shadow: var(--shadow-xl);
+    transform: rotate(2deg);
+  }
+
+  &.cdk-drag-animating {
+    transition: transform 250ms cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+// Priority-specific styles
+.task-card.priority-critical .priority-tag {
+  @include priority-tag(var(--priority-critical), var(--priority-critical));
+}
+.task-card.priority-high .priority-tag {
+  @include priority-tag(var(--priority-high), var(--priority-high));
+}
+.task-card.priority-medium .priority-tag {
+  @include priority-tag(var(--priority-medium), var(--priority-medium));
+}
+.task-card.priority-low .priority-tag {
+  @include priority-tag(var(--priority-low), var(--priority-low));
+}
+
+// Mobile responsive
+@include responsive-mobile {
+  .task-card {
+    padding: var(--spacing-3);
+
+    .title {
+      font-size: var(--font-size-sm);
+    }
+    .description {
+      @include text-truncate(2);
+    }
+    .assignee-info .assignee-avatar {
+      @include avatar(20px);
+    }
+
+    .card-footer {
+      @include flex-column;
+      align-items: flex-start;
+      gap: var(--spacing-2);
+
+      .view-button {
+        align-self: flex-end;
+      }
+    }
+  }
+}

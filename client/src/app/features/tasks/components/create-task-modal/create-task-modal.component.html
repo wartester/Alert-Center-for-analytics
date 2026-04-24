@@ -1,0 +1,130 @@
+<div
+  class="modal-overlay"
+  *ngIf="isOpen && userRole === 'HR_HEAD'"
+  (click)="close()"
+>
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Create New Task</h2>
+      <button class="modal-close" (click)="close()">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form class="task-form" [formGroup]="taskForm">
+        <div class="form-group">
+          <label for="taskTitle">Task Title *</label>
+          <input
+            id="taskTitle"
+            type="text"
+            formControlName="title"
+            placeholder="Enter task title"
+            class="form-input"
+            [class.error]="
+              taskForm.get('title')?.invalid && taskForm.get('title')?.touched
+            "
+          />
+          <div
+            class="error-message"
+            *ngIf="
+              taskForm.get('title')?.invalid && taskForm.get('title')?.touched
+            "
+          >
+            Task title is required
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="taskSummary">Insight Summary *</label>
+          <textarea
+            id="taskSummary"
+            formControlName="insightSummary"
+            placeholder="Describe the task insight or problem statement"
+            class="form-textarea"
+            rows="4"
+            [class.error]="
+              taskForm.get('insightSummary')?.invalid &&
+              taskForm.get('insightSummary')?.touched
+            "
+          ></textarea>
+          <div
+            class="error-message"
+            *ngIf="
+              taskForm.get('insightSummary')?.invalid &&
+              taskForm.get('insightSummary')?.touched
+            "
+          >
+            Insight summary is required
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskDepartment">Department *</label>
+            <select
+              id="taskDepartment"
+              formControlName="departmentId"
+              class="form-select"
+              [class.error]="
+                taskForm.get('departmentId')?.invalid &&
+                taskForm.get('departmentId')?.touched
+              "
+            >
+              <option value="">Select department</option>
+              <option *ngFor="let dept of departments" [value]="dept._id">
+                {{ dept.name }}
+              </option>
+            </select>
+            <div
+              class="error-message"
+              *ngIf="
+                taskForm.get('departmentId')?.invalid &&
+                taskForm.get('departmentId')?.touched
+              "
+            >
+              Department is required
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select
+              id="taskPriority"
+              formControlName="priority"
+              class="form-select"
+            >
+              <option
+                *ngFor="let priority of priorities"
+                [value]="priority.value"
+              >
+                {{ priority.label }}
+              </option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="close()">Cancel</button>
+      <button
+        class="btn-primary"
+        [disabled]="isSubmitting"
+        (click)="createTask()"
+      >
+        <span>{{ isSubmitting ? "Creating..." : "Create Task" }}</span>
+      </button>
+    </div>
+  </div>
+</div>

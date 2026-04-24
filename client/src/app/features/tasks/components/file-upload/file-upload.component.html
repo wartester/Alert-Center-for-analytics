@@ -1,0 +1,168 @@
+<div class="file-upload-container" [class.disabled]="disabled">
+  <!-- Upload Area -->
+  <div
+    class="upload-area"
+    [class.drag-over]="isDragOver"
+    [class.disabled]="disabled || !canUploadMore()"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+    (click)="canUploadMore() && !disabled ? fileInput.click() : null"
+  >
+    <input
+      #fileInput
+      type="file"
+      [multiple]="true"
+      [accept]="acceptedTypes"
+      [disabled]="disabled || !canUploadMore()"
+      (change)="onFileSelect($event)"
+      style="display: none"
+    />
+
+    <div class="upload-content">
+      <div class="upload-icon">
+        <i class="fa fa-cloud-upload-alt" *ngIf="canUploadMore()"></i>
+        <i class="fa fa-check-circle" *ngIf="!canUploadMore()"></i>
+      </div>
+      <div class="upload-text">
+        <p class="primary-text">
+          {{
+            canUploadMore()
+              ? "Click to upload or drag files here"
+              : "Maximum files reached"
+          }}
+        </p>
+        <p class="secondary-text" *ngIf="canUploadMore()">
+          {{ acceptedTypes }} • Max {{ getFileSize(maxFileSize) }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Existing Attachments -->
+  <div *ngIf="existingAttachments.length" class="section">
+    <div class="section-header">
+      <h4>
+        <i class="fa fa-paperclip"></i> Attachments ({{
+          existingAttachments.length
+        }})
+      </h4>
+    </div>
+    <div class="files-grid">
+      <div
+        *ngFor="let attachment of existingAttachments"
+        class="file-card existing"
+      >
+        <div class="file-icon">
+          <i [class]="'fa ' + getFileIcon(getFileName(attachment))"></i>
+        </div>
+        <div class="file-info">
+          <div class="file-name">{{ getFileName(attachment) }}</div>
+          <div class="file-meta">
+            {{
+              "By: " +
+                getUserName(attachment) +
+                ", At: " +
+                (attachment.uploadedAt | date: "shortDate")
+            }}
+          </div>
+        </div>
+        <div class="file-actions">
+          <button
+            class="action-btn"
+            (click)="downloadAttachment(attachment)"
+            title="Download"
+          >
+            <i class="fa fa-download"></i>
+          </button>
+          <button
+            class="action-btn delete"
+            (click)="removeAttachment(attachment)"
+            title="Delete"
+          >
+            <i class="fa fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Uploading Files -->
+  <div *ngIf="uploadedFiles.length" class="section">
+    <div class="section-header">
+      <h4>
+        <i class="fa fa-upload"></i> Uploading ({{ uploadedFiles.length }})
+      </h4>
+      <button
+        class="clear-btn"
+        [disabled]="hasUploading()"
+        (click)="clearAll()"
+      >
+        Clear All
+      </button>
+    </div>
+    <div class="files-grid">
+      <div
+        *ngFor="let upload of uploadedFiles; let i = index"
+        class="file-card"
+        [class]="upload.status"
+      >
+        <div class="file-icon">
+          <i [class]="'fa ' + getFileIcon(upload.file.name)"></i>
+        </div>
+        <div class="file-info">
+          <div class="file-name">{{ upload.file.name }}</div>
+          <div class="file-meta">{{ getFileSize(upload.file.size) }}</div>
+
+          <!-- Progress Bar -->
+          <div *ngIf="upload.status === 'uploading'" class="progress-bar">
+            <div class="progress-fill" [style.width.%]="upload.progress"></div>
+          </div>
+
+          <!-- Error Message -->
+          <div *ngIf="upload.error" class="error-msg">{{ upload.error }}</div>
+        </div>
+        <div class="file-actions">
+          <!-- Status Icons -->
+          <i
+            *ngIf="upload.status === 'uploading'"
+            class="fa fa-spinner fa-spin status-icon"
+          ></i>
+          <i
+            *ngIf="upload.status === 'success'"
+            class="fa fa-check-circle status-icon success"
+          ></i>
+          <i
+            *ngIf="upload.status === 'error'"
+            class="fa fa-exclamation-circle status-icon error"
+          ></i>
+
+          <!-- Action Buttons -->
+          <button
+            *ngIf="upload.status === 'error'"
+            class="action-btn retry"
+            (click)="retryUpload(i)"
+          >
+            <i class="fa fa-redo"></i>
+          </button>
+          <button
+            *ngIf="upload.status !== 'uploading'"
+            class="action-btn delete"
+            (click)="removeFile(i)"
+          >
+            <i class="fa fa-trash"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div
+    *ngIf="!existingAttachments.length && !uploadedFiles.length"
+    class="empty-state"
+  >
+    <i class="fa fa-file-upload"></i>
+    <p>No files uploaded yet</p>
+  </div>
+</div>

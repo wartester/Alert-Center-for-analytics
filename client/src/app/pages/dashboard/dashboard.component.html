@@ -1,0 +1,321 @@
+<div class="dashboard-wrapper">
+  <div>
+    <!-- HR_HEAD Dashboard -->
+    <div class="dashboard-container" *ngIf="userRole === 'HR_HEAD'">
+      <!-- Header Section -->
+      <header class="dashboard-header">
+        <div class="header-content">
+          <div class="header-text">
+            <h2>HR Task Management Dashboard</h2>
+            <p>Manage tasks, assignments, and team performance insights</p>
+          </div>
+          <div class="header-actions">
+            <app-primary-button
+              [icon]="'fa-plus'"
+              [text]="'Create Task'"
+              [type]="'button'"
+              (click)="openCreateTaskModal()"
+            >
+            </app-primary-button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Grid -->
+      <div class="main-content">
+        <!-- Task Assignment Section -->
+        <section class="content-card assignment-section">
+          <div class="assignment-container">
+            <!-- Left Column - Task List -->
+            <div class="assignment-column tasks-column">
+              <div class="column-header">
+                <h3>Available Tasks ({{ tasks.length }})</h3>
+                <div class="search-box">
+                  <input
+                    type="text"
+                    placeholder="Search tasks..."
+                    [formControl]="taskSearchControl"
+                    class="search-input"
+                  />
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.35-4.35" />
+                  </svg>
+                </div>
+              </div>
+              
+              <!-- Local Loading State for Task List -->
+              <div class="task-list-container">
+                <div *ngIf="isLocalLoading && tasks.length === 0" class="local-loader">
+                  <div class="loader-spinner">
+                    <div class="spinner"></div>
+                  </div>
+                  <div class="loader-text">Loading tasks...</div>
+                </div>
+                
+                <div class="task-list" (scroll)="onTaskScroll($event)" *ngIf="!isLocalLoading || tasks.length > 0">
+                  <div
+                    *ngFor="let task of tasks; trackBy: trackByTaskId"
+                    class="task-item"
+                    [class.selected]="selectedTasks.includes(task._id)"
+                    (click)="toggleTaskSelection(task._id)"
+                  >
+                    <div class="task-content">
+                      <div class="task-header">
+                        <h4>{{ task.title }}</h4>
+                        <span
+                          class="priority-badge"
+                          [style.background-color]="
+                            getPriorityColor(task.priority)
+                          "
+                        >
+                          {{ task.priority }}
+                        </span>
+                      </div>
+                      <p class="task-description">
+                        {{ task.insightSummary | slice: 0 : 100
+                        }}{{ task.insightSummary.length > 100 ? "..." : "" }}
+                      </p>
+                      <div class="task-meta">
+                        <span class="department">{{
+                          getDepartmentName(task.departmentId)
+                        }}</span>
+                        <span class="created-date">{{
+                          task.createdAt | date: "short"
+                        }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <!-- Pagination Loading Indicator -->
+                  <div *ngIf="isLocalLoading && tasks.length > 0" class="pagination-loader">
+                    <div class="small-spinner"></div>
+                    <span>Loading more tasks...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column - Task Details & Assignment -->
+            <div class="assignment-column details-column">
+              <div *ngIf="selectedTask; else noTaskSelected">
+                <!-- Task Details Form -->
+                <div class="task-details-section" [formGroup]="taskForm">
+                  <h3>
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                      />
+                      <polyline points="14,2 14,8 20,8" />
+                      <line x1="16" y1="13" x2="8" y2="13" />
+                      <line x1="16" y1="17" x2="8" y2="17" />
+                      <line x1="10" y1="9" x2="8" y2="9" />
+                    </svg>
+                    Task Details
+                  </h3>
+
+                  <div class="form-group">
+                    <label for="title">Title</label>
+                    <input
+                      id="title"
+                      type="text"
+                      formControlName="title"
+                      class="form-input"
+                    />
+                    <div
+                      *ngIf="
+                        taskForm.get('title')?.invalid &&
+                        taskForm.get('title')?.touched
+                      "
+                      class="error-message"
+                    >
+                      Title is required
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="insightSummary">Description</label>
+                    <textarea
+                      id="insightSummary"
+                      formControlName="insightSummary"
+                      class="form-textarea"
+                      rows="4"
+                    ></textarea>
+                    <div
+                      *ngIf="
+                        taskForm.get('insightSummary')?.invalid &&
+                        taskForm.get('insightSummary')?.touched
+                      "
+                      class="error-message"
+                    >
+                      Description is required
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-col">
+                      <div class="form-group">
+                        <label for="departmentId">Department</label>
+                        <select
+                          id="departmentId"
+                          formControlName="departmentId"
+                          class="form-select"
+                        >
+                          <option value="">Select department</option>
+                          <option
+                            *ngFor="let dept of departments"
+                            [value]="dept._id"
+                          >
+                            {{ dept.name }}
+                          </option>
+                        </select>
+                        <div
+                          *ngIf="
+                            taskForm.get('departmentId')?.invalid &&
+                            taskForm.get('departmentId')?.touched
+                          "
+                          class="error-message"
+                        >
+                          Department is required
+                        </div>
+                      </div>
+
+                      <div class="form-group">
+                        <label for="priority">Priority</label>
+                        <select
+                          id="priority"
+                          formControlName="priority"
+                          class="form-select"
+                        >
+                          <option value="low">Low</option>
+                          <option value="medium">Medium</option>
+                          <option value="high">High</option>
+                          <option value="critical">Critical</option>
+                        </select>
+                      </div>
+
+                      <!-- Assignment Section -->
+                      <div class="form-group">
+                        <label for="assignee">Assign To</label>
+                        <app-dropdown
+                          [options]="assigneeOptions"
+                          placeholder="Select team member"
+                          [multiple]="false"
+                          [required]="true"
+                          [searchable]="true"
+                          label=""
+                          errorMessage="Please select an assignee"
+                          formControlName="assignee"
+                          (selectionChange)="onAssigneeChange($event)"
+                        ></app-dropdown>
+                      </div>
+
+                      <div class="form-group">
+                        <label>Add Watchers (Optional)</label>
+                        <app-dropdown
+                          [options]="watcherOptions"
+                          placeholder="Select watchers"
+                          [multiple]="true"
+                          [searchable]="true"
+                          [maxDisplayTags]="2"
+                          label=""
+                          formControlName="watchers"
+                          (selectionChange)="onWatchersChange($event)"
+                        ></app-dropdown>
+                      </div>
+                    </div>
+
+                    <div class="form-group">
+                      <label>Attachments</label>
+                      <app-file-upload
+                        [taskId]="selectedTask._id || ''"
+                        [existingAttachments]="selectedTask.attachments || []"
+                        [multiple]="true"
+                        [maxFileSize]="5242880"
+                        [acceptedTypes]="'.pdf,.doc,.docx,.xls,.xlsx,.csv'"
+                        [placeholder]="'Upload task attachments'"
+                        [userIds]="users"
+                        [maxFiles]="5"
+                        (filesUploaded)="onFilesUploaded($event)"
+                        (filesChanged)="onFilesChanged($event)"
+                        (uploadError)="onUploadError($event)"
+                        (attachmentRemoved)="onAttachmentRemoved($event)"
+                      >
+                      </app-file-upload>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <app-secondary-button
+                    [text]="'Delete Task'"
+                    [type]="'button'"
+                    (click)="deleteSelectedTask()"
+                  >
+                  </app-secondary-button>
+
+                  <app-primary-button
+                    [text]="'Save & Assign'"
+                    [type]="'button'"
+                    (click)="assignTasks()"
+                    [disabled]="taskForm.invalid"
+                  >
+                  </app-primary-button>
+                </div>
+              </div>
+
+              <!-- No task selected message -->
+              <ng-template #noTaskSelected>
+                <div class="no-selection-message">
+                  <svg
+                    width="64"
+                    height="64"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1"
+                  >
+                    <path
+                      d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                    />
+                    <polyline points="14,2 14,8 20,8" />
+                    <line x1="16" y1="13" x2="8" y2="13" />
+                    <line x1="16" y1="17" x2="8" y2="17" />
+                    <line x1="10" y1="9" x2="8" y2="9" />
+                  </svg>
+                  <p>
+                    Please select a task from the list to view details and
+                    assign
+                  </p>
+                </div>
+              </ng-template>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Using the reusable Create Task Modal Component -->
+    <app-create-task-modal
+      [isOpen]="isCreateTaskModalOpen"
+      [userRole]="userRole"
+      (closeModal)="closeCreateTaskModal()"
+      (taskCreated)="handleTaskCreated($event)"
+    >
+    </app-create-task-modal>
+  </div>
+</div>

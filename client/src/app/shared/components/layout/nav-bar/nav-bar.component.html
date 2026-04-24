@@ -1,0 +1,128 @@
+<nav class="nav-bar">
+  <div class="nav-left">
+    <img
+      src="https://dbx.darwinbox.in/ms/dboxuilibrary/assets/dboxuilib_dist/www/assets/images/Menu.svg"
+      alt="menu"
+      class="menu-icon"
+    />
+    <img
+      src="https://darwinbox-data-prod-mum.s3.ap-south-1.amazonaws.com/INSTANCE8_a66aa26dde720d_57/logo/a113849130066ae2593e26aa__tenant-avatar-57_1020447825.png"
+      alt="Darwinbox Logo"
+      class="logo"
+    />
+
+    <div class="nav-links">
+      <a
+        *ngIf="user?.role === 'HR_HEAD'"
+        routerLink="/dashboard"
+        [ngClass]="{ active: isCurrentRoute('/dashboard') }"
+        class="nav-item"
+        >Dashboard</a
+      >
+      <a
+        routerLink="/people-actions"
+        class="nav-item"
+        [ngClass]="{ active: isCurrentRoute('/people-actions') }"
+        >People Actions</a
+      >
+      <a
+        *ngIf="user?.role === 'HR_HEAD'"
+        routerLink="/reports"
+        class="nav-item"
+        [ngClass]="{ active: isCurrentRoute('/reports') }"
+        >Reports</a
+      >
+    </div>
+  </div>
+  <div class="nav-right">
+    <div class="search">
+      <i class="fas fa-search"></i>
+    </div>
+    <div
+      class="notifications"
+      (clickOutside)="showNotifications = false"
+      (click)="showNotifications = !showNotifications"
+    >
+      <i class="fas fa-bell"></i>
+      <span class="badge">{{ notifications.length || 0 }}</span>
+    </div>
+    <div
+      class="user-profile-wrapper"
+      (clickOutside)="showmodal = false"
+      *ngIf="user"
+    >
+      <div class="user-profile" (click)="toggleModal()">
+        <img
+          [src]="user.img || 'assets/images/images.jpeg'"
+          [alt]="(user.firstName || '') + ' ' + (user.lastName || '')"
+          class="avatar"
+        />
+        <div class="user-info">
+          <span class="name">{{
+            (user.firstName || "") + " " + (user.lastName || "")
+          }}</span>
+          <span class="role">{{ user.role || "" }}</span>
+        </div>
+      </div>
+
+      <div class="dropdown" *ngIf="showmodal">
+        <button class="dropbtn">
+          <i class="fas fa-ellipsis-v"></i>
+        </button>
+        <div class="dropdown-content">
+          <a routerLink="/settings">Settings</a>
+          <a (click)="logout()">Logout</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="notifications-dropdown" [class.show]="showNotifications">
+  <div class="notifications-header">
+    <h3>Notifications</h3>
+    <button class="btn-text" (click)="markAllAsRead()" *ngIf="unreadCount > 0">
+      Mark all as read
+    </button>
+  </div>
+
+  <div
+    class="notifications-body"
+    *ngIf="notifications.length > 0; else noNotifications"
+  >
+    <div
+      class="notification-item"
+      *ngFor="let notification of notifications"
+      [class.unread]="!notification.isRead"
+    >
+      <div class="notification-icon">
+        <i
+          class="fas"
+          [ngClass]="{
+            'fa-tasks': notification.type === 'task_update',
+            'fa-info-circle': notification.type === 'system',
+          }"
+        ></i>
+      </div>
+      <div
+        class="notification-content"
+        (click)="handleNotificationClick(notification)"
+      >
+        <p class="notification-text">{{ notification.title }}</p>
+        <p class="notification-description" *ngIf="notification.description">
+          {{ notification.description }}
+        </p>
+        <p class="notification-time">
+          {{ notification.createdAt | date: "short" }}
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noNotifications>
+    <div class="no-notifications">
+      <i class="fas fa-bell-slash"></i>
+      <p>No new notifications</p>
+    </div>
+  </ng-template>
+</div>

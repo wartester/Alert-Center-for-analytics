@@ -1,0 +1,95 @@
+<div class="dropdown-wrapper" (clickOutside)="closeDropdown()">
+  <label *ngIf="label" [for]="'dropdown-' + label" class="dropdown-label">
+    {{ label }}
+    <span *ngIf="required" class="required-indicator">*</span>
+  </label>
+
+  <div class="dropdown-container" [class.disabled]="disabled">
+    <div
+      class="dropdown-trigger"
+      [class.active]="isOpen"
+      (click)="toggleDropdown()"
+      [id]="'dropdown-' + label"
+    >
+      <div class="selected-items" *ngIf="selectedIds.length > 0">
+        <span
+          class="selected-count"
+          *ngIf="multiple && selectedIds.length > maxDisplayTags"
+        >
+          {{ selectedIds.length }} selected
+        </span>
+
+        <div class="selected-tags">
+          <span
+            class="tag"
+            *ngFor="let label of getSelectedLabels().slice(0, maxDisplayTags)"
+          >
+            {{ label }}
+            <i
+              class="fas fa-times"
+              *ngIf="multiple"
+              (click)="removeOption(getOptionIdByLabel(label), $event)"
+            ></i>
+          </span>
+
+          <span
+            class="more-tag"
+            *ngIf="multiple && selectedIds.length > maxDisplayTags"
+          >
+            +{{ selectedIds.length - maxDisplayTags }} more
+          </span>
+        </div>
+      </div>
+
+      <span class="placeholder" *ngIf="selectedIds.length === 0">
+        {{ placeholder }}
+      </span>
+
+      <i
+        class="fas fa-chevron-down dropdown-arrow"
+        [class.rotated]="isOpen"
+      ></i>
+    </div>
+
+    <div class="dropdown-menu" *ngIf="isOpen" (click)="stopPropagation($event)">
+      <div class="dropdown-search" *ngIf="searchable">
+        <input
+          type="text"
+          placeholder="Search..."
+          class="search-input"
+          [formControl]="searchTerm"
+          (click)="stopPropagation($event)"
+        />
+        <i class="fas fa-search"></i>
+      </div>
+
+      <div class="dropdown-options">
+        <div
+          class="dropdown-option"
+          *ngFor="let option of options"
+          [class.selected]="isSelected(option.id)"
+          (click)="toggle(option.id, $event)"
+        >
+          <div class="option-checkbox" *ngIf="multiple" [class.checked]="isSelected(option.id)">
+            <i class="fas fa-check" *ngIf="isSelected(option.id)"></i>
+          </div>
+
+          <div class="option-info">
+            <span class="option-text">{{ option.label }}</span>
+          </div>
+        </div>
+
+        <div class="no-results" *ngIf="getFilteredOptions().length === 0">
+          No matching options found
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="error-message"
+    *ngIf="required && touched && selectedIds.length === 0"
+  >
+    {{ errorMessage }}
+  </div>
+</div>

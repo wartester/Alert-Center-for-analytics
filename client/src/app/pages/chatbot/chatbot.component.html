@@ -1,0 +1,382 @@
+<!-- Professional Chatbot Interface -->
+<div class="chatbot-layout">
+  <!-- Left Sidebar - Generated Reports -->
+  <div class="left-sidebar" [class.collapsed]="isSidebarCollapsed">
+    <!-- Sidebar Header -->
+    <div class="sidebar-header">
+      <button class="new-chat-btn" (click)="resetChat()" [disabled]="isLoading" *ngIf="!isSidebarCollapsed">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        <span>New Chat</span>
+      </button>
+
+      <button class="collapse-btn" (click)="toggleSidebar()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!isSidebarCollapsed">
+          <path d="M15 18l-6-6 6-6" />
+        </svg>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="isSidebarCollapsed">
+          <path d="M9 18l6-6-6-6" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Generated Reports Section -->
+    <div class="reports-section" *ngIf="!isSidebarCollapsed">
+      <div class="section-title">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/>
+          <polyline points="14,2 14,8 20,8"/>
+        </svg>
+        Generated Reports
+      </div>
+
+      <div class="reports-list" *ngIf="reports.length > 0">
+        <div 
+          *ngFor="let report of reports; trackBy: trackByReportId" 
+          class="report-item"
+          (click)="openReport(report)"
+        >
+          <div class="report-content">
+            <div class="report-title">{{ report.title }}</div>
+            <div class="report-meta">
+              <span class="report-date">{{ formatDate(report.timestamp) }}</span>
+              <span class="report-time">{{ formatTime(report.timestamp) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-reports" *ngIf="reports.length === 0">
+        <div class="empty-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/>
+            <polyline points="14,2 14,8 20,8"/>
+          </svg>
+        </div>
+        <p>No reports generated yet</p>
+        <small>Deep analysis reports will appear here</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Chat Area -->
+  <div class="main-chat-area">
+    <!-- Chat Header -->
+    <div class="chat-header">
+      <div class="header-left">
+        
+
+        <div class="breadcrumb" *ngIf="task">
+          <h3 class="breadcrumb-item">{{ task.title }}</h3>
+          <span class="breadcrumb-separator">/</span>
+          <span class="breadcrumb-item">AI Assistant</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="connection-status" [class.connected]="isConnected">
+          <div class="status-dot"></div>
+          <span>{{ isConnected ? "Connected" : "Connecting..." }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Messages Container -->
+    <div class="messages-container" #messagesContainer>
+      <!-- Welcome State -->
+      <div class="welcome-state" *ngIf="messages.length === 0">
+        <div class="welcome-content">
+          <div class="welcome-icon">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <circle cx="9" cy="10" r="1"/>
+              <circle cx="15" cy="10" r="1"/>
+              <path d="M8 15s1.5 2 4 2 4-2 4-2"/>
+            </svg>
+          </div>
+          <h2>AI Task Assistant</h2>
+          <p>I can help you analyze and understand this task. Ask me anything!</p>
+          <div class="quick-suggestions">
+            <button class="suggestion-btn" (click)="currentMessage = 'Summarize this task'; sendMessage()">
+              Summarize this task
+            </button>
+            <button class="suggestion-btn" (click)="currentMessage = 'What are the key insights?'; sendMessage()">
+              What are the key insights?
+            </button>
+            <button class="suggestion-btn" (click)="currentMessage = 'Generate recommendations'; sendMessage()">
+              Generate recommendations
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat Messages -->
+      <div class="messages-list" *ngIf="messages.length > 0">
+        <div 
+          *ngFor="let message of messages; trackBy: trackByMessageId" 
+          class="message-wrapper"
+          [class.user-message]="message.type === 'user'"
+          [class.bot-message]="message.type === 'bot'"
+          [class.deep-analysis]="message.isDeepAnalysis"
+        >
+          <div class="message-avatar">
+            <div *ngIf="message.type === 'user'" class="avatar user-avatar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+              </svg>
+            </div>
+            <div *ngIf="message.type === 'bot'" class="avatar bot-avatar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="message-bubble">
+            <div class="message-content">
+              <div *ngIf="message.isHtmlDoc; else normalMessage" class="html-document-message">
+                <div class="document-header">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 1 2 2h12a2 2 0 0 1 2-2V8z"/>
+                    <polyline points="14,2 14,8 20,8"/>
+                  </svg>
+                  <span>Deep Analysis Report Generated</span>
+                </div>
+                <p>{{ message.message }}</p>
+                <div class="document-actions">
+                  <button 
+                    class="view-document-btn"
+                    (click)="viewDocumentInModal(message)"
+                    *ngIf="message.fileKey || message.documentUrl"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                      <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    View Report
+                  </button>
+                  
+                  <button 
+                    class="view-document-btn download-btn"
+                    (click)="downloadReportFile(message.fileKey || message.documentUrl!)"
+                    *ngIf="message.fileKey || message.documentUrl"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="7,10 12,15 17,10"/>
+                      <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    Download
+                  </button>
+                </div>
+              </div>
+              <ng-template #normalMessage>
+                <div [innerHTML]="message.message" class="message-text"></div>
+              </ng-template>
+            </div>
+            <div class="message-footer">
+              <span class="message-timestamp">{{ formatTime(message.timestamp) }}</span>
+              <span class="analysis-badge" *ngIf="message.isDeepAnalysis">Deep Analysis</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="message-wrapper bot-message" *ngIf="isLoading">
+          <div class="message-avatar">
+            <div class="avatar bot-avatar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              </svg>
+            </div>
+          </div>
+          <div class="message-bubble">
+            <div class="typing-indicator">
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+            <div class="typing-text" *ngIf="isDeepAnalysisMode">
+              Generating deep analysis... This may take a few minutes.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input Area -->
+    <div class="chat-input-area">
+      <div class="input-container">
+        <!-- Deep Analysis Toggle -->
+        <div class="analysis-mode-toggle">
+          <label class="toggle-switch">
+            <input 
+              type="checkbox" 
+              [(ngModel)]="isDeepAnalysisMode"
+              [disabled]="isLoading"
+            />
+            <span class="toggle-slider"></span>
+          </label>
+          <div class="toggle-label">
+            <span class="toggle-text">Deep Analysis</span>
+            <span class="toggle-description">Generate comprehensive HTML reports</span>
+          </div>
+        </div>
+
+        <!-- Message Input -->
+        <div class="message-input-wrapper">
+          <textarea
+            #messageInput
+            [(ngModel)]="currentMessage"
+            placeholder="Ask about this task..."
+            class="message-input"
+            rows="1"
+            [disabled]="isLoading || !isConnected"
+            (keydown)="onKeyDown($event)"
+            (input)="adjustTextareaHeight($event)"
+          ></textarea>
+
+          <button
+            class="send-button"
+            (click)="sendMessage()"
+            [disabled]="!currentMessage.trim() || isLoading || !isConnected"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" *ngIf="!isLoading">
+              <line x1="22" y1="2" x2="11" y2="13"/>
+              <polygon points="22,2 15,22 11,13 2,9"/>
+            </svg>
+            <div class="loading-spinner" *ngIf="isLoading"></div>
+          </button>
+        </div>
+      </div>
+
+      <div class="input-footer">
+        <span class="input-hint">Press Enter to send, Shift+Enter for new line</span>
+        <div class="mode-indicators">
+          <span class="mode-indicator active" *ngIf="isDeepAnalysisMode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v6M12 17v6M4.22 4.22l4.24 4.24M15.54 15.54l4.24 4.24M1 12h6M17 12h6M4.22 19.78l4.24-4.24M15.54 8.46l4.24-4.24"/>
+            </svg>
+            Deep Analysis Mode Active
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel - Task Details -->
+  <div class="right-panel">
+    <!-- Task Overview -->
+    <div class="task-overview" *ngIf="task">
+      <div class="section-header">
+        <h3>Task Details</h3>
+      </div>
+
+      <div class="task-info">
+        <div class="task-title">{{ task.title }}</div>
+
+        <div class="task-meta">
+          <div class="meta-item">
+            <span class="label">Status:</span>
+            <span class="status-badge" [class]="'status-' + task.status.toLowerCase()">
+              {{ task.status }}
+            </span>
+          </div>
+
+          <div class="meta-item">
+            <span class="label">Priority:</span>
+            <span class="priority-badge" [class]="'priority-' + task.priority.toLowerCase()">
+              {{ task.priority }}
+            </span>
+          </div>
+
+          <div class="meta-item" *ngIf="task.assignee">
+            <span class="label">Assigned to:</span>
+            <div class="assignee-info">
+              <img 
+                [src]="task.assignee.img || 'assets/images/images.jpeg'" 
+                [alt]="task.assignee.firstName"
+                class="assignee-avatar"
+              />
+              <span>{{ task.assignee.firstName }} {{ task.assignee.lastName }}</span>
+            </div>
+          </div>
+
+          <div class="meta-item" *ngIf="task.createdAt">
+            <span class="label">Created:</span>
+            <span>{{ task.createdAt | date: 'MMM d, y' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Description -->
+    <div class="description-section">
+      <div class="description-content">
+        <h3 class="description-header">Description</h3>
+        <div
+          class="description-text"
+          [class.truncated]="!showFullDescription"
+          [class.expanded]="showFullDescription"
+        >
+          {{ task!.insightSummary || "No description provided." }}
+        </div>
+
+        <!-- Show More/Less Button -->
+        <button
+          class="toggle-description-btn"
+          (click)="toggleDescription()"
+          type="button"
+        >
+          <span *ngIf="!showFullDescription">
+            <i class="fas fa-chevron-down"></i>
+            Load More
+          </span>
+          <span *ngIf="showFullDescription">
+            <i class="fas fa-chevron-up"></i>
+            Show Less
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="quick-actions">
+      <div class="section-header">
+        <h4>Quick Actions</h4>
+      </div>
+
+      <div class="actions-list">
+        <button class="action-btn" (click)="viewFullTask()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+          View Full Task
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Task Modal Integration -->
+<app-task-modal
+  [isOpen]="showTaskModal"
+  [task]="task"
+  [isHRHeadMode]="false"
+  (closeModal)="onTaskModalClose()"
+></app-task-modal>
+
+<!-- Report Modal for viewing HTML reports -->
+<app-report-modal
+  [isOpen]="showReportModal"
+  [reportUrl]="currentReportUrl"
+  [reportTitle]="currentReportTitle"
+  (closeModal)="closeReportModal()"
+  (openInNewTab)="openReportInNewTab($event)"
+  (downloadReportFile)="downloadReportFile($event)"
+></app-report-modal>

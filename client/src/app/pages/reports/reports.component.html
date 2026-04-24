@@ -1,0 +1,235 @@
+<div class="reports-dashboard" #reportContent>
+    <!-- Header Section with Filters -->
+    <header class="dashboard-header">
+      <div class="header-content">
+        <div class="header-title">
+          <h1>Analytics Dashboard</h1>
+          <p>View and analyze task performance metrics</p>
+        </div>
+        <div class="header-controls">
+          <div class="controls-group">
+            <div class="filter-group">
+              <label for="timeRange">Time Period:</label>
+              <select
+                id="timeRange"
+                [(ngModel)]="timeRange"
+                (change)="onTimeRangeChange()"
+                class="filter-select"
+              >
+                <option *ngFor="let range of timeRanges" [value]="range.value">
+                  {{ range.label }}
+                </option>
+              </select>
+              
+            </div>
+            
+          </div>
+          <div class="date-range">
+            <span
+              >{{ startDate | date: "MMM d, y" }} -
+              {{ endDate | date: "MMM d, y" }}</span
+            >
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Summary KPI Cards -->
+    <section class="summary-metrics">
+      <div class="metric-card">
+        <div class="metric-icon">
+          <i class="fas fa-tasks"></i>
+        </div>
+        <div class="metric-data">
+          <h3>{{ totalTasks }}</h3>
+          <p>Total Tasks</p>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon completed">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="metric-data">
+          <h3>{{ completedTasks }}</h3>
+          <p>Completed Tasks</p>
+          <div class="completion-bar">
+            <div
+              class="completion-progress"
+              [style.width.%]="
+                totalTasks > 0 ? (completedTasks / totalTasks) * 100 : 0
+              "
+            ></div>
+          </div>
+          <span class="completion-rate"
+            >{{
+              totalTasks > 0
+                ? ((completedTasks / totalTasks) * 100).toFixed(0)
+                : 0
+            }}
+            % Complete</span
+          >
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon critical">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="metric-data">
+          <h3>{{ criticalTasks }}</h3>
+          <p>Critical Tasks</p>
+        </div>
+      </div>
+
+      <div class="metric-card">
+        <div class="metric-icon time">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="metric-data">
+          <h3>{{ avgCompletionTime.toFixed(1) }}</h3>
+          <p>Avg. Days to Complete</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Dashboard Content -->
+    <div class="dashboard-grid">
+      <!-- Task Status Overview -->
+      <section class="dashboard-panel task-status-panel">
+        <div class="panel-header">
+          <h2>Task Status Overview</h2>
+        </div>
+        <div class="panel-content chart-container">
+          <canvas
+            baseChart
+            [type]="statusChartType"
+            [data]="statusChartData"
+            [options]="statusChartOptions"
+          >
+          </canvas>
+        </div>
+      </section>
+
+      <!-- Task Priority Distribution -->
+      <section class="dashboard-panel priority-panel">
+        <div class="panel-header">
+          <h2>Task Priority Distribution</h2>
+        </div>
+        <div class="panel-content chart-container">
+          <canvas
+            baseChart
+            [type]="priorityChartType"
+            [data]="priorityChartData"
+            [options]="priorityChartOptions"
+          >
+          </canvas>
+        </div>
+      </section>
+
+      <!-- Department Workload -->
+      <section class="dashboard-panel department-panel">
+        <div class="panel-header">
+          <h2>Department Workload</h2>
+        </div>
+        <div class="panel-content chart-container department-chart-container">
+          <canvas
+            baseChart
+            [type]="departmentChartType"
+            [data]="departmentChartData"
+            [options]="departmentChartOptions"
+          >
+          </canvas>
+        </div>
+      </section>
+
+      <!-- Task Trend Analysis -->
+      <section class="dashboard-panel trend-panel">
+        <div class="panel-header">
+          <h2>Task Trend Analysis</h2>
+          <div class="panel-controls">
+            <div class="trend-legend">
+              <div class="legend-item">
+                <span class="legend-color created"></span>
+                <span>Created</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-color completed"></span>
+                <span>Completed</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel-content chart-container trend-chart-container">
+          <canvas
+            baseChart
+            [type]="trendsChartType"
+            [data]="trendsChartData"
+            [options]="trendsChartOptions"
+          >
+          </canvas>
+        </div>
+      </section>
+
+      <!-- Projections and Insights -->
+      <section class="dashboard-panel insights-panel">
+        <div class="panel-header">
+          <h2>Projections & Insights</h2>
+        </div>
+        <div class="panel-content">
+          <div class="insights-grid">
+            <div class="insight-card">
+              <div class="insight-value">
+                {{
+                  reportsData?.overallMetrics?.expectedCompletionsThisWeek ||
+                    Math.round(totalTasks * 0.2)
+                }}
+              </div>
+              <div class="insight-label">Expected completions this week</div>
+            </div>
+            <div class="insight-card">
+              <div class="insight-value">
+                {{
+                  reportsData?.overallMetrics?.expectedCompletionsThisMonth ||
+                    Math.round(totalTasks * 0.5)
+                }}
+              </div>
+              <div class="insight-label">Expected completions this month</div>
+            </div>
+            <div class="insight-card">
+              <div class="insight-value">
+                {{
+                  reportsData?.overallMetrics?.daysUntilCompletion ||
+                    Math.ceil(
+                      (totalTasks - completedTasks) /
+                        Math.max(1, completedTasks / 30)
+                    )
+                }}
+              </div>
+              <div class="insight-label">Days until all tasks complete</div>
+            </div>
+          </div>
+
+          <div class="insight-highlight">
+            <i class="fas fa-lightbulb"></i>
+            <div class="highlight-content">
+              <h4>Performance Insight</h4>
+              <p *ngIf="avgCompletionTime < 2">
+                Team performance is excellent with tasks being completed faster
+                than the target time.
+              </p>
+              <p *ngIf="avgCompletionTime >= 2 && avgCompletionTime <= 3">
+                Team is meeting performance targets but there's room for
+                improvement.
+              </p>
+              <p *ngIf="avgCompletionTime > 3">
+                Task completion time is above target. Consider workflow
+                optimization.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+

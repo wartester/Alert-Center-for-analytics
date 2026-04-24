@@ -1,0 +1,41 @@
+<div class="task-board-container">
+  <!-- Tab navigation -->
+  <div class="tab-navigation">
+    <button
+      *ngIf="userRole === 'HR_HEAD'"
+      [class.active]="activeTab === 'all'"
+      (click)="switchTab('all')"
+    >
+      All Tasks
+    </button>
+    <button
+      [class.active]="activeTab === 'assigned'"
+      (click)="switchTab('assigned')"
+    >
+      My Tasks
+    </button>
+    <button
+      [class.active]="activeTab === 'watching'"
+      (click)="switchTab('watching')"
+    >
+      Watching
+    </button>
+  </div>
+
+  <!-- Task Board -->
+  <app-task-board
+    [title]="getTabTitle()"
+    [subTitle]="getTabSubtitle()"
+    [todoTasks]="getTasksByStatus('To-Do')"
+    [inProgressTasks]="getTasksByStatus('In-Progress')"
+    [completedTasks]="getTasksByStatus('Completed')"
+    [error]="error"
+    [availableDepartments]="availableDepartments"
+    [availableUsers]="availableUsers"
+    [isHRHeadMode]="userRole === 'HR_HEAD'"
+    [enableDragDrop]="userRole === 'HR_HEAD' && activeTab !== 'watching' || false"
+    (taskStatusChanged)="onTaskStatusChanged($event)"
+    (filtersApplied)="onFiltersApplied($event)"
+    (loadMoreRequested)="onLoadMoreRequested($event)"
+  ></app-task-board>
+</div>
